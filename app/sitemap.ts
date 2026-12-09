@@ -5,6 +5,8 @@ import { toPublicPath } from "@/lib/cms/path";
 import { getRouteMap } from "@/lib/route-map";
 import { SITE_URL } from "@/lib/site";
 
+export const revalidate = 300;
+
 /**
  * Generated from content/route-map.json, so adding a route to the harvest is
  * enough to list it here. Published CMS documents can skip themselves via

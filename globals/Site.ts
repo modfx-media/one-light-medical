@@ -1,5 +1,13 @@
 import type { GlobalConfig } from 'payload'
 
+import { globalRevalidateHooks } from '@/lib/cms/revalidate-hooks'
+
+// These globals have no draft versions, so they have no `_status` column.
+// Public read stays open. A later draft-enabled global must use
+// authenticatedOrPublished, and any public findGlobal must drop a doc whose
+// `_status` is not `published` (see visibleToPublic). Designed header, footer,
+// and settings stay in the components until a published global is wired in.
+
 export const Header: GlobalConfig = {
   slug: 'header',
   access: {
@@ -26,6 +34,7 @@ export const Header: GlobalConfig = {
       ],
     },
   ],
+  hooks: globalRevalidateHooks,
 }
 
 export const Footer: GlobalConfig = {
@@ -68,6 +77,7 @@ export const Footer: GlobalConfig = {
       ],
     },
   ],
+  hooks: globalRevalidateHooks,
 }
 
 export const SiteSettings: GlobalConfig = {
@@ -94,4 +104,5 @@ export const SiteSettings: GlobalConfig = {
       type: 'textarea',
     },
   ],
+  hooks: globalRevalidateHooks,
 }

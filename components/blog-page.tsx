@@ -6,9 +6,10 @@ import { JsonLd } from "@/components/json-ld";
 import { formatBlogDate, getBlogCards } from "@/lib/blog";
 import { mergeCmsCards } from "@/lib/cms/listed-posts";
 import { getPageSchema } from "@/lib/schema";
+import { blogContent, type BlogContent } from "@/lib/cms/content/blog";
 import { BUSINESS } from "@/lib/site";
 
-export async function BlogPage() {
+export async function BlogPage({ content = blogContent }: { content?: BlogContent } = {}) {
   const posts = await mergeCmsCards(getBlogCards());
   const [featured, ...rest] = posts;
 
@@ -19,19 +20,16 @@ export async function BlogPage() {
       <section className="blog-hero">
         <div className="wrap">
           <p className="blog-crumb">
-            <Link href="/">Home</Link>
+            <Link href="/">{content.crumbHome}</Link>
             <span>/</span>
-            Blog
+            {content.crumbCurrent}
           </p>
-          <p className="blog-badge">Insights & resources</p>
+          <p className="blog-badge">{content.badge}</p>
           <p className="blog-mast">
-            One Light Medical <em>Blog</em>
+            {content.mastLead} <em>{content.mastEm}</em>
           </p>
-          <h1 className="blog-sr">Blog</h1>
-          <p className="blog-lead">
-            Notes from the clinic on regenerative care, joints, nerves, and the questions patients
-            bring to a consult in Amarillo.
-          </p>
+          <h1 className="blog-sr">{content.h1}</h1>
+          <p className="blog-lead">{content.lead}</p>
         </div>
       </section>
 
@@ -49,7 +47,7 @@ export async function BlogPage() {
               </figure>
               <div>
                 <p className="blog-meta">
-                  <span>Latest</span>
+                  <span>{content.latest}</span>
                   {featured.publishedTime ? (
                     <time dateTime={featured.publishedTime}>
                       {formatBlogDate(featured.publishedTime)}
@@ -62,7 +60,7 @@ export async function BlogPage() {
                 </h2>
                 <p>{featured.excerpt}</p>
                 <Link href={featured.path} className="btn btn-gradient">
-                  Read article
+                  {content.read}
                 </Link>
               </div>
             </article>
@@ -75,17 +73,14 @@ export async function BlogPage() {
       <section className="blog-cta">
         <div className="wrap blog-cta-grid">
           <div>
-            <h2>Have a question these notes do not cover?</h2>
-            <p>
-              Bring it to a consult in Amarillo. We will help you understand which options, if any,
-              belong in a plan for your joints and your goals.
-            </p>
-            <Link href="/contact/" className="btn btn-gradient">
-              Book An Appointment
+            <h2>{content.ctaTitle}</h2>
+            <p>{content.ctaBody}</p>
+            <Link href={content.ctaHref} className="btn btn-gradient">
+              {content.ctaLabel}
             </Link>
           </div>
           <div className="blog-cta-contact">
-            <p className="blog-kicker">Call the clinic</p>
+            <p className="blog-kicker">{content.callKicker}</p>
             <a href={BUSINESS.phoneHref}>{BUSINESS.phone}</a>
             <p>
               {BUSINESS.streetAddress}

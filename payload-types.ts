@@ -208,6 +208,566 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Optional copy for a designed page. Empty fields keep the designed default. This does not switch the page to the generic block renderer.
+   */
+  pageContent?: {
+    template?:
+      | (
+          | 'home'
+          | 'about'
+          | 'contact'
+          | 'blog'
+          | 'regenerative'
+          | 'services'
+          | 'paperwork'
+          | 'legal'
+          | 'service'
+          | 'legacy'
+        )
+      | null;
+    home?: {
+      heroImage?: string | null;
+      heroAlt?: string | null;
+      heroLead?: string | null;
+      heroLine?: string | null;
+      heroTail?: string | null;
+      heroBody?: string | null;
+      primaryCta?: string | null;
+      primaryHref?: string | null;
+      secondaryCta?: string | null;
+      secondaryHref?: string | null;
+      pillarEyebrow?: string | null;
+      pillarTitle?: string | null;
+      pillarCta?: string | null;
+      pillars?:
+        | {
+            id?: string | null;
+            index?: string | null;
+            kicker?: string | null;
+            accent?: string | null;
+            before?: string | null;
+            after?: string | null;
+            body?: string | null;
+            tags?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            points?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            src?: string | null;
+            alt?: string | null;
+          }[]
+        | null;
+      backdrop?: string | null;
+      commitment?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      commitmentBody?: string | null;
+      learnMore?: string | null;
+      whyTitle?: string | null;
+      whyPrimary?: string | null;
+      whyPrimaryHref?: string | null;
+      whySecondary?: string | null;
+      whySecondaryHref?: string | null;
+      reasons?:
+        | {
+            title?: string | null;
+            copy?: string | null;
+            src?: string | null;
+            alt?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      serviceGroups?:
+        | {
+            heading?: string | null;
+            items?:
+              | {
+                  href?: string | null;
+                  title?: string | null;
+                  copy?: string | null;
+                  src?: string | null;
+                  alt?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+      ivImage?: string | null;
+      ivTitle?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      ivBody?: string | null;
+      ivPrimary?: string | null;
+      ivPrimaryHref?: string | null;
+      ivSecondary?: string | null;
+      ivSecondaryHref?: string | null;
+      restoreImage?: string | null;
+      restoreMark?: string | null;
+      restoreTitle?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      restoreBody?: string | null;
+      restorePrimary?: string | null;
+      restorePrimaryHref?: string | null;
+      restoreSecondary?: string | null;
+      restoreSecondaryHref?: string | null;
+      outcomesTitle?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      outcomesBody?: string | null;
+      outcomes?:
+        | {
+            value?: number | null;
+            note?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+      reviewsTitleLead?: string | null;
+      reviewsTitleRest?: string | null;
+      reviewsIntro?: string | null;
+      reviewsViewAll?: string | null;
+      reviewsFallback?: string | null;
+      faqTitle?: string | null;
+      faqs?:
+        | {
+            q?: string | null;
+            a?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      closerImage?: string | null;
+      closerTitle?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      closerBody?: string | null;
+      closerCta?: string | null;
+      closerHref?: string | null;
+    };
+    about?: {
+      kickerPrefix?: string | null;
+      h1?: string | null;
+      lead?: string | null;
+      primaryCta?: string | null;
+      primaryHref?: string | null;
+      secondaryCta?: string | null;
+      secondaryHref?: string | null;
+      heroImage?: string | null;
+      heroAlt?: string | null;
+      tags?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      facts?:
+        | {
+            label?: string | null;
+            detail?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      focusKicker?: string | null;
+      welcomeTitle?: string | null;
+      welcome?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      notes?:
+        | {
+            label?: string | null;
+            detail?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      peopleKicker?: string | null;
+      peopleTitle?: string | null;
+      team?:
+        | {
+            name?: string | null;
+            role?: string | null;
+            src?: string | null;
+            alt?: string | null;
+            photoClass?: string | null;
+            copy?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      expectKicker?: string | null;
+      expectTitle?: string | null;
+      values?:
+        | {
+            title?: string | null;
+            copy?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      ctaTitle?: string | null;
+      ctaBody?: string | null;
+      ctaLabel?: string | null;
+      ctaHref?: string | null;
+      callKicker?: string | null;
+    };
+    contact?: {
+      eyebrow?: string | null;
+      h1?: string | null;
+      lead?: string | null;
+      callLabel?: string | null;
+      emailLabel?: string | null;
+      visitLabel?: string | null;
+      formTitle?: string | null;
+      formBody?: string | null;
+      formFallbackLead?: string | null;
+      formFallbackTail?: string | null;
+      questionsTitle?: string | null;
+      hoursTitle?: string | null;
+      hours?:
+        | {
+            days?: string | null;
+            time?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      followTitle?: string | null;
+      form?: {
+        id?: string | null;
+        name?: string | null;
+        height?: number | null;
+      };
+    };
+    blog?: {
+      crumbHome?: string | null;
+      crumbCurrent?: string | null;
+      badge?: string | null;
+      mastLead?: string | null;
+      mastEm?: string | null;
+      h1?: string | null;
+      lead?: string | null;
+      latest?: string | null;
+      read?: string | null;
+      ctaTitle?: string | null;
+      ctaBody?: string | null;
+      ctaLabel?: string | null;
+      ctaHref?: string | null;
+      callKicker?: string | null;
+    };
+    regenerative?: {
+      kicker?: string | null;
+      h1?: string | null;
+      lead?: string | null;
+      primaryCta?: string | null;
+      primaryHref?: string | null;
+      secondaryCta?: string | null;
+      secondaryHref?: string | null;
+      heroImage?: string | null;
+      heroAlt?: string | null;
+      graphsKicker?: string | null;
+      graphsTitle?: string | null;
+      graphsLead?: string | null;
+      navLabel?: string | null;
+      learnMore?: string | null;
+      stepsKicker?: string | null;
+      stepsTitle?: string | null;
+      ctaTitle?: string | null;
+      ctaBody?: string | null;
+      ctaLabel?: string | null;
+      ctaHref?: string | null;
+      callKicker?: string | null;
+      seoName?: string | null;
+      seoDescription?: string | null;
+      pillars?:
+        | {
+            id?: string | null;
+            href?: string | null;
+            kicker?: string | null;
+            title?: string | null;
+            copy?: string | null;
+            points?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            note?: string | null;
+            src?: string | null;
+            alt?: string | null;
+            graph?:
+              | {
+                  label?: string | null;
+                  weight?: number | null;
+                  id?: string | null;
+                }[]
+              | null;
+          }[]
+        | null;
+      steps?:
+        | {
+            title?: string | null;
+            copy?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    services?: {
+      kicker?: string | null;
+      h1?: string | null;
+      leadEm?: string | null;
+      lead?: string | null;
+      primaryCta?: string | null;
+      primaryHref?: string | null;
+      secondaryCta?: string | null;
+      secondaryHref?: string | null;
+      heroImage?: string | null;
+      heroAlt?: string | null;
+      tags?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      facts?:
+        | {
+            value?: string | null;
+            label?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      learnMore?: string | null;
+      weightLabel?: string | null;
+      ctaTitle?: string | null;
+      ctaBody?: string | null;
+      ctaLabel?: string | null;
+      ctaHref?: string | null;
+      callKicker?: string | null;
+      seoName?: string | null;
+      seoDescription?: string | null;
+      services?:
+        | {
+            id?: string | null;
+            href?: string | null;
+            kicker?: string | null;
+            title?: string | null;
+            copy?: string | null;
+            points?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            src?: string | null;
+            alt?: string | null;
+            tone?: string | null;
+            extras?:
+              | {
+                  href?: string | null;
+                  label?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+          }[]
+        | null;
+    };
+    paperwork?: {
+      kicker?: string | null;
+      h1?: string | null;
+      lead?: string | null;
+      primaryCta?: string | null;
+      primaryHref?: string | null;
+      callPrefix?: string | null;
+      image?: string | null;
+      imageAlt?: string | null;
+      prepareKicker?: string | null;
+      formsTitle?: string | null;
+      formsBody?: string | null;
+      intakeLabel?: string | null;
+      intakeTitle?: string | null;
+      payKicker?: string | null;
+      payTitle?: string | null;
+      payments?:
+        | {
+            label?: string | null;
+            detail?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      ctaTitle?: string | null;
+      ctaBody?: string | null;
+      ctaLabel?: string | null;
+      ctaHref?: string | null;
+      callKicker?: string | null;
+    };
+    legal?: {
+      kicker?: string | null;
+      title?: string | null;
+      updated?: string | null;
+      intro?: string | null;
+      whoTitle?: string | null;
+      whoLead?: string | null;
+      whoReach?: string | null;
+      whoOr?: string | null;
+      clinicTitle?: string | null;
+      clinicLead?: string | null;
+      clinicAfter?: string | null;
+      sections?:
+        | {
+            heading?: string | null;
+            lead?: string | null;
+            after?: string | null;
+            items?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            paragraphs?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    service?: {
+      path?: string | null;
+      slug?: string | null;
+      kicker?: string | null;
+      h1?: string | null;
+      lead?: string | null;
+      intro?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      understandingTitle?: string | null;
+      understanding?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      src?: string | null;
+      alt?: string | null;
+      tags?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      symptomsTitle?: string | null;
+      symptoms?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      whoTitle?: string | null;
+      who?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      optionsTitle?: string | null;
+      options?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      steps?:
+        | {
+            title?: string | null;
+            copy?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      stats?:
+        | {
+            value?: number | null;
+            suffix?: string | null;
+            label?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      closerTitle?: string | null;
+      closer?: string | null;
+      related?:
+        | {
+            href?: string | null;
+            label?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      extraTitle?: string | null;
+      extra?:
+        | {
+            text?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      extraHref?: string | null;
+      extraLabel?: string | null;
+      extraImage?: string | null;
+      extraImageAlt?: string | null;
+      seoName?: string | null;
+      seoDescription?: string | null;
+      legacy?: boolean | null;
+    };
+    legacy?: {
+      h1?: string | null;
+      nodes?:
+        | {
+            kind?: ('heading' | 'paragraph' | 'quote' | 'list' | 'image') | null;
+            level?: number | null;
+            text?: string | null;
+            ordered?: boolean | null;
+            items?:
+              | {
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            src?: string | null;
+            alt?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
   layout?:
     | (
         | {
@@ -618,6 +1178,574 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   h1?: T;
   body?: T;
+  pageContent?:
+    | T
+    | {
+        template?: T;
+        home?:
+          | T
+          | {
+              heroImage?: T;
+              heroAlt?: T;
+              heroLead?: T;
+              heroLine?: T;
+              heroTail?: T;
+              heroBody?: T;
+              primaryCta?: T;
+              primaryHref?: T;
+              secondaryCta?: T;
+              secondaryHref?: T;
+              pillarEyebrow?: T;
+              pillarTitle?: T;
+              pillarCta?: T;
+              pillars?:
+                | T
+                | {
+                    id?: T;
+                    index?: T;
+                    kicker?: T;
+                    accent?: T;
+                    before?: T;
+                    after?: T;
+                    body?: T;
+                    tags?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    points?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                    src?: T;
+                    alt?: T;
+                  };
+              backdrop?: T;
+              commitment?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              commitmentBody?: T;
+              learnMore?: T;
+              whyTitle?: T;
+              whyPrimary?: T;
+              whyPrimaryHref?: T;
+              whySecondary?: T;
+              whySecondaryHref?: T;
+              reasons?:
+                | T
+                | {
+                    title?: T;
+                    copy?: T;
+                    src?: T;
+                    alt?: T;
+                    id?: T;
+                  };
+              serviceGroups?:
+                | T
+                | {
+                    heading?: T;
+                    items?:
+                      | T
+                      | {
+                          href?: T;
+                          title?: T;
+                          copy?: T;
+                          src?: T;
+                          alt?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              ivImage?: T;
+              ivTitle?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              ivBody?: T;
+              ivPrimary?: T;
+              ivPrimaryHref?: T;
+              ivSecondary?: T;
+              ivSecondaryHref?: T;
+              restoreImage?: T;
+              restoreMark?: T;
+              restoreTitle?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              restoreBody?: T;
+              restorePrimary?: T;
+              restorePrimaryHref?: T;
+              restoreSecondary?: T;
+              restoreSecondaryHref?: T;
+              outcomesTitle?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              outcomesBody?: T;
+              outcomes?:
+                | T
+                | {
+                    value?: T;
+                    note?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              reviewsTitleLead?: T;
+              reviewsTitleRest?: T;
+              reviewsIntro?: T;
+              reviewsViewAll?: T;
+              reviewsFallback?: T;
+              faqTitle?: T;
+              faqs?:
+                | T
+                | {
+                    q?: T;
+                    a?: T;
+                    id?: T;
+                  };
+              closerImage?: T;
+              closerTitle?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              closerBody?: T;
+              closerCta?: T;
+              closerHref?: T;
+            };
+        about?:
+          | T
+          | {
+              kickerPrefix?: T;
+              h1?: T;
+              lead?: T;
+              primaryCta?: T;
+              primaryHref?: T;
+              secondaryCta?: T;
+              secondaryHref?: T;
+              heroImage?: T;
+              heroAlt?: T;
+              tags?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              facts?:
+                | T
+                | {
+                    label?: T;
+                    detail?: T;
+                    id?: T;
+                  };
+              focusKicker?: T;
+              welcomeTitle?: T;
+              welcome?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              notes?:
+                | T
+                | {
+                    label?: T;
+                    detail?: T;
+                    id?: T;
+                  };
+              peopleKicker?: T;
+              peopleTitle?: T;
+              team?:
+                | T
+                | {
+                    name?: T;
+                    role?: T;
+                    src?: T;
+                    alt?: T;
+                    photoClass?: T;
+                    copy?: T;
+                    id?: T;
+                  };
+              expectKicker?: T;
+              expectTitle?: T;
+              values?:
+                | T
+                | {
+                    title?: T;
+                    copy?: T;
+                    id?: T;
+                  };
+              ctaTitle?: T;
+              ctaBody?: T;
+              ctaLabel?: T;
+              ctaHref?: T;
+              callKicker?: T;
+            };
+        contact?:
+          | T
+          | {
+              eyebrow?: T;
+              h1?: T;
+              lead?: T;
+              callLabel?: T;
+              emailLabel?: T;
+              visitLabel?: T;
+              formTitle?: T;
+              formBody?: T;
+              formFallbackLead?: T;
+              formFallbackTail?: T;
+              questionsTitle?: T;
+              hoursTitle?: T;
+              hours?:
+                | T
+                | {
+                    days?: T;
+                    time?: T;
+                    id?: T;
+                  };
+              followTitle?: T;
+              form?:
+                | T
+                | {
+                    id?: T;
+                    name?: T;
+                    height?: T;
+                  };
+            };
+        blog?:
+          | T
+          | {
+              crumbHome?: T;
+              crumbCurrent?: T;
+              badge?: T;
+              mastLead?: T;
+              mastEm?: T;
+              h1?: T;
+              lead?: T;
+              latest?: T;
+              read?: T;
+              ctaTitle?: T;
+              ctaBody?: T;
+              ctaLabel?: T;
+              ctaHref?: T;
+              callKicker?: T;
+            };
+        regenerative?:
+          | T
+          | {
+              kicker?: T;
+              h1?: T;
+              lead?: T;
+              primaryCta?: T;
+              primaryHref?: T;
+              secondaryCta?: T;
+              secondaryHref?: T;
+              heroImage?: T;
+              heroAlt?: T;
+              graphsKicker?: T;
+              graphsTitle?: T;
+              graphsLead?: T;
+              navLabel?: T;
+              learnMore?: T;
+              stepsKicker?: T;
+              stepsTitle?: T;
+              ctaTitle?: T;
+              ctaBody?: T;
+              ctaLabel?: T;
+              ctaHref?: T;
+              callKicker?: T;
+              seoName?: T;
+              seoDescription?: T;
+              pillars?:
+                | T
+                | {
+                    id?: T;
+                    href?: T;
+                    kicker?: T;
+                    title?: T;
+                    copy?: T;
+                    points?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    note?: T;
+                    src?: T;
+                    alt?: T;
+                    graph?:
+                      | T
+                      | {
+                          label?: T;
+                          weight?: T;
+                          id?: T;
+                        };
+                  };
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    copy?: T;
+                    id?: T;
+                  };
+            };
+        services?:
+          | T
+          | {
+              kicker?: T;
+              h1?: T;
+              leadEm?: T;
+              lead?: T;
+              primaryCta?: T;
+              primaryHref?: T;
+              secondaryCta?: T;
+              secondaryHref?: T;
+              heroImage?: T;
+              heroAlt?: T;
+              tags?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              facts?:
+                | T
+                | {
+                    value?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              learnMore?: T;
+              weightLabel?: T;
+              ctaTitle?: T;
+              ctaBody?: T;
+              ctaLabel?: T;
+              ctaHref?: T;
+              callKicker?: T;
+              seoName?: T;
+              seoDescription?: T;
+              services?:
+                | T
+                | {
+                    id?: T;
+                    href?: T;
+                    kicker?: T;
+                    title?: T;
+                    copy?: T;
+                    points?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    src?: T;
+                    alt?: T;
+                    tone?: T;
+                    extras?:
+                      | T
+                      | {
+                          href?: T;
+                          label?: T;
+                          id?: T;
+                        };
+                  };
+            };
+        paperwork?:
+          | T
+          | {
+              kicker?: T;
+              h1?: T;
+              lead?: T;
+              primaryCta?: T;
+              primaryHref?: T;
+              callPrefix?: T;
+              image?: T;
+              imageAlt?: T;
+              prepareKicker?: T;
+              formsTitle?: T;
+              formsBody?: T;
+              intakeLabel?: T;
+              intakeTitle?: T;
+              payKicker?: T;
+              payTitle?: T;
+              payments?:
+                | T
+                | {
+                    label?: T;
+                    detail?: T;
+                    id?: T;
+                  };
+              ctaTitle?: T;
+              ctaBody?: T;
+              ctaLabel?: T;
+              ctaHref?: T;
+              callKicker?: T;
+            };
+        legal?:
+          | T
+          | {
+              kicker?: T;
+              title?: T;
+              updated?: T;
+              intro?: T;
+              whoTitle?: T;
+              whoLead?: T;
+              whoReach?: T;
+              whoOr?: T;
+              clinicTitle?: T;
+              clinicLead?: T;
+              clinicAfter?: T;
+              sections?:
+                | T
+                | {
+                    heading?: T;
+                    lead?: T;
+                    after?: T;
+                    items?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    paragraphs?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+            };
+        service?:
+          | T
+          | {
+              path?: T;
+              slug?: T;
+              kicker?: T;
+              h1?: T;
+              lead?: T;
+              intro?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              understandingTitle?: T;
+              understanding?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              src?: T;
+              alt?: T;
+              tags?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              symptomsTitle?: T;
+              symptoms?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              whoTitle?: T;
+              who?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              optionsTitle?: T;
+              options?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    copy?: T;
+                    id?: T;
+                  };
+              stats?:
+                | T
+                | {
+                    value?: T;
+                    suffix?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              closerTitle?: T;
+              closer?: T;
+              related?:
+                | T
+                | {
+                    href?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              extraTitle?: T;
+              extra?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              extraHref?: T;
+              extraLabel?: T;
+              extraImage?: T;
+              extraImageAlt?: T;
+              seoName?: T;
+              seoDescription?: T;
+              legacy?: T;
+            };
+        legacy?:
+          | T
+          | {
+              h1?: T;
+              nodes?:
+                | T
+                | {
+                    kind?: T;
+                    level?: T;
+                    text?: T;
+                    ordered?: T;
+                    items?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    src?: T;
+                    alt?: T;
+                    id?: T;
+                  };
+            };
+      };
   layout?:
     | T
     | {

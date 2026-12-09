@@ -18,6 +18,17 @@ import { getCorsOrigins, getServerURL } from './lib/cms/url'
 import { scheduledPublishPlugin } from "./scheduled-publish";
 const dirname = process.cwd()
 
+const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+
+function isLocalPostgres(value: string) {
+  try {
+    const host = new URL(value).hostname
+    return host === '127.0.0.1' || host === 'localhost'
+  } catch {
+    return false
+  }
+}
+
 const disablePush =
   Boolean(process.env.VERCEL) ||
   process.env.CMS_IMPORT_APPLY === '1' ||
@@ -44,9 +55,11 @@ export default buildConfig({
   cors: getCorsOrigins(),
   csrf: getCorsOrigins(),
   db: vercelPostgresAdapter({
-    forceUseVercelPostgres: true,
+    // Remote Neon stays on the Vercel driver. A localhost URL uses node-postgres,
+    // which is what this adapter already does when the force flag is off.
+    forceUseVercelPostgres: !isLocalPostgres(connectionString),
     pool: {
-      connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
+      connectionString,
     },
     push: !disablePush,
   }),

@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import faqs from '../content/faqs.json'
+import { pageContentForPath } from '../lib/cms/content/page-defaults'
 import { markdownNodesToLexical } from '../lib/cms/lexical'
 import { cmsPathFromSlug, toPublicPath } from '../lib/cms/path'
 import { loadPage } from '../lib/markdown'
@@ -68,6 +69,7 @@ function main() {
           description: entry.metaDescription,
         },
         body: document ? markdownNodesToLexical(document.nodes) : null,
+        ...(collection === 'pages' ? { pageContent: pageContentForPath(entry.path) } : {}),
         _status: 'draft',
       },
     })

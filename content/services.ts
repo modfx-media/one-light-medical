@@ -1,7 +1,5 @@
 /** Designed service pages. Harvested H1s stay exact on live routes. */
 
-import weightLossPhoto from "@/images/weight-loss.jpg";
-
 export type ServiceStat = {
   value: number;
   suffix: string;
@@ -503,7 +501,7 @@ export const SERVICES = {
       "Red Light Therapy is a non-invasive treatment that uses specific wavelengths of red and near-infrared light. At One Light Medical it can sit beside a medically guided weight-loss plan to support comfort, recovery, and cellular activity.",
       "Whether you are managing joint discomfort while you lose weight or looking for a gentle adjunct to recovery, your clinician will tell you if a red light session belongs in the same plan.",
     ],
-    extraImage: weightLossPhoto.src,
+    extraImage: "asset:weight-loss",
     extraImageAlt: "A person showing the fit of jeans after weight loss",
     closerTitle: "Ready to take the next step toward a healthier you?",
     closer: "At One Light Medical, we're here to make your journey to wellness smooth, supportive, and effective. Whether you're managing pain, pursuing weight loss, or exploring red light therapy, our dedicated team is ready to guide you.",

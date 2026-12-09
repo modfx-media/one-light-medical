@@ -4,6 +4,8 @@ import { CMSRoute } from "@/components/cms/cms-route";
 import { LegacyPage, legacyMetadata } from "@/components/legacy-page";
 import { cmsMetadata } from "@/lib/cms/metadata";
 
+export const revalidate = 300;
+
 const SLUG = "chiropractic-care";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,5 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
+import { globalRevalidateHooks } from '@/lib/cms/revalidate-hooks'
+
 export const Header: GlobalConfig = {
   slug: 'header',
   access: {
@@ -26,6 +28,7 @@ export const Header: GlobalConfig = {
       ],
     },
   ],
+  hooks: globalRevalidateHooks,
 }
 
 export const Footer: GlobalConfig = {
@@ -68,6 +71,7 @@ export const Footer: GlobalConfig = {
       ],
     },
   ],
+  hooks: globalRevalidateHooks,
 }
 
 export const SiteSettings: GlobalConfig = {
@@ -94,4 +98,5 @@ export const SiteSettings: GlobalConfig = {
       type: 'textarea',
     },
   ],
+  hooks: globalRevalidateHooks,
 }

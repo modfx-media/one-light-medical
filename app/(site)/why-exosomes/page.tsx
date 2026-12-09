@@ -6,6 +6,8 @@ import { SERVICES } from "@/content/services";
 import { cmsMetadata } from "@/lib/cms/metadata";
 import { buildMetadata } from "@/lib/metadata";
 
+export const revalidate = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/why-exosomes", buildMetadata("/why-exosomes/"));
 }

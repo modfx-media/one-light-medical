@@ -5,6 +5,8 @@ import { ContactPage } from "@/components/contact-page";
 import { legacyMetadata } from "@/components/legacy-page";
 import { cmsMetadata } from "@/lib/cms/metadata";
 
+export const revalidate = 300;
+
 const SLUG = "contact";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -10,6 +10,7 @@ import {
   seoControlFields,
 } from '@/collections/fields'
 import { previewFromPath } from '@/lib/cms/preview'
+import { pageRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -49,6 +50,7 @@ export const Pages: CollectionConfig = {
     ...routingFields,
     ...seoControlFields,
   ],
+  hooks: pageRevalidateHooks,
   versions: {
     drafts: {
       schedulePublish: true,

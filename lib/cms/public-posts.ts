@@ -53,7 +53,7 @@ async function fetchPublicPosts(): Promise<PublicPostDoc[]> {
   const url = `${PUBLIC_CMS_ORIGIN}/api/posts?limit=100&depth=1&sort=-publishedAt`;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(8000),
-    next: { revalidate: 300 },
+    next: { revalidate: 300, tags: ["cms"] },
   });
   if (!response.ok) return [];
   const data = (await response.json()) as { docs?: PublicPostDoc[] };

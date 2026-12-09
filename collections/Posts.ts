@@ -10,6 +10,7 @@ import {
   seoControlFields,
 } from '@/collections/fields'
 import { previewFromPath } from '@/lib/cms/preview'
+import { postRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -56,6 +57,7 @@ export const Posts: CollectionConfig = {
     ...routingFields,
     ...seoControlFields,
   ],
+  hooks: postRevalidateHooks,
   versions: {
     drafts: {
       schedulePublish: true,

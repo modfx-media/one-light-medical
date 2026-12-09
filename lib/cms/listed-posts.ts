@@ -5,6 +5,7 @@ import type { BlogCard } from "@/lib/blog-card";
 import { blogTopic, formatBlogDate } from "@/lib/blog";
 import { blogCoverOrFallback } from "@/lib/blog-covers";
 import { loadPublicPosts, publicPostFallbackEnabled, type PublicPostDoc } from "@/lib/cms/public-posts";
+import { withCMS } from "@/lib/cms/safe";
 import type { RouteMapEntry } from "@/lib/route-map";
 
 const strip = (p: string) => p.replace(/^\/+|\/+$/g, "");
@@ -61,19 +62,21 @@ async function loadCmsCards(): Promise<CmsCard[]> {
     if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL && publicPostFallbackEnabled()) {
       return (await loadPublicPosts()).map(cardFromPost).filter((card): card is CmsCard => Boolean(card));
     }
-    const payload = await getPayload({ config });
-    const res = await payload.find({
-      collection: "posts",
-      draft: false,
-      overrideAccess: false,
-      depth: 1,
-      limit: 200,
-      sort: "-publishedAt",
-      where: { _status: { equals: "published" } },
-    });
-    return res.docs
-      .map((doc) => cardFromPost(doc as unknown as CmsPostFields))
-      .filter((card): card is CmsCard => Boolean(card));
+    return withCMS(async () => {
+      const payload = await getPayload({ config });
+      const res = await payload.find({
+        collection: "posts",
+        draft: false,
+        overrideAccess: false,
+        depth: 1,
+        limit: 200,
+        sort: "-publishedAt",
+        where: { _status: { equals: "published" } },
+      });
+      return res.docs
+        .map((doc) => cardFromPost(doc as unknown as CmsPostFields))
+        .filter((card): card is CmsCard => Boolean(card));
+    }, []);
   } catch {
     return [];
   }

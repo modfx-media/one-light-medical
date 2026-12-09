@@ -2,6 +2,7 @@ import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
 
 import { queryPathsFor } from '@/lib/cms/path'
+import { publicFindArgs, visibleToPublic } from '@/lib/cms/published'
 import { findPublicPost, publicPostFallbackEnabled } from '@/lib/cms/public-posts'
 import { withCMS } from '@/lib/cms/safe'
 import config from '@payload-config'
@@ -26,6 +27,7 @@ export type RoutedDoc = {
   sourceUpdatedAt?: string | null
   updatedAt?: string
   publishedAt?: string | null
+  _status?: string | null
   meta?: {
     title?: string | null
     description?: string | null
@@ -40,21 +42,20 @@ export type RoutedContent = {
 
 async function findByPath(collection: RoutedCollection, paths: string[], draft: boolean) {
   const payload = await getPayload({ config })
+  const reading = publicFindArgs(draft, {
+    path: {
+      in: paths,
+    },
+  })
   const result = await payload.find({
     collection,
     depth: 2,
-    draft,
     limit: 1,
-    overrideAccess: draft,
     pagination: false,
-    where: {
-      path: {
-        in: paths,
-      },
-    },
+    ...reading,
   })
 
-  return (result.docs[0] as RoutedDoc | undefined) ?? null
+  return visibleToPublic(result.docs[0] as RoutedDoc | undefined, draft)
 }
 
 export async function queryRoutedContentByPath(path: string): Promise<RoutedContent | null> {
@@ -87,34 +88,33 @@ export async function queryPublishedSitemapDocs(): Promise<RoutedContent[]> {
   if (!cmsReady()) return []
   return withCMS(async () => {
     const payload = await getPayload({ config })
+    const reading = publicFindArgs(false)
     const [pages, posts] = await Promise.all([
       payload.find({
         collection: 'pages',
         depth: 0,
-        draft: false,
         limit: 1000,
-        overrideAccess: false,
         pagination: false,
-        where: {
-          _status: { equals: 'published' },
-        },
+        ...reading,
       }),
       payload.find({
         collection: 'posts',
         depth: 0,
-        draft: false,
         limit: 1000,
-        overrideAccess: false,
         pagination: false,
-        where: {
-          _status: { equals: 'published' },
-        },
+        ...reading,
       }),
     ])
 
     return [
-      ...pages.docs.map((doc) => ({ collection: 'pages' as const, doc: doc as RoutedDoc })),
-      ...posts.docs.map((doc) => ({ collection: 'posts' as const, doc: doc as RoutedDoc })),
+      ...pages.docs.flatMap((doc) => {
+        const visible = visibleToPublic(doc as RoutedDoc, false)
+        return visible ? [{ collection: 'pages' as const, doc: visible }] : []
+      }),
+      ...posts.docs.flatMap((doc) => {
+        const visible = visibleToPublic(doc as RoutedDoc, false)
+        return visible ? [{ collection: 'posts' as const, doc: visible }] : []
+      }),
     ]
   }, [])
 }

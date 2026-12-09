@@ -4,6 +4,7 @@ import config from "@payload-config";
 import type { BlogCard } from "@/lib/blog-card";
 import { blogTopic, formatBlogDate } from "@/lib/blog";
 import { blogCoverOrFallback } from "@/lib/blog-covers";
+import { publicFindArgs, visibleToPublic } from "@/lib/cms/published";
 import { loadPublicPosts, publicPostFallbackEnabled, type PublicPostDoc } from "@/lib/cms/public-posts";
 import { withCMS } from "@/lib/cms/safe";
 import type { RouteMapEntry } from "@/lib/route-map";
@@ -66,15 +67,15 @@ async function loadCmsCards(): Promise<CmsCard[]> {
       const payload = await getPayload({ config });
       const res = await payload.find({
         collection: "posts",
-        draft: false,
-        overrideAccess: false,
         depth: 1,
         limit: 200,
         sort: "-publishedAt",
-        where: { _status: { equals: "published" } },
+        ...publicFindArgs(false),
       });
       return res.docs
-        .map((doc) => cardFromPost(doc as unknown as CmsPostFields))
+        .map((doc) => visibleToPublic(doc as unknown as CmsPostFields, false))
+        .filter((doc): doc is CmsPostFields => Boolean(doc))
+        .map((doc) => cardFromPost(doc))
         .filter((card): card is CmsCard => Boolean(card));
     }, []);
   } catch {

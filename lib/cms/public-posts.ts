@@ -1,4 +1,5 @@
 import { queryPathsFor, toPublicPath } from "@/lib/cms/path";
+import { visibleToPublic } from "@/lib/cms/published";
 
 /**
  * Read-only copy of published Payload posts from the public site.
@@ -29,6 +30,7 @@ export type PublicPostDoc = {
   excludeFromSitemap?: boolean | null;
   sourceUpdatedAt?: string | null;
   updatedAt?: string;
+  _status?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -50,14 +52,15 @@ export function loadPublicPosts(): Promise<PublicPostDoc[]> {
 }
 
 async function fetchPublicPosts(): Promise<PublicPostDoc[]> {
-  const url = `${PUBLIC_CMS_ORIGIN}/api/posts?limit=100&depth=1&sort=-publishedAt`;
+  const url = `${PUBLIC_CMS_ORIGIN}/api/posts?limit=100&depth=1&sort=-publishedAt&where[_status][equals]=published`;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(8000),
     next: { revalidate: 300, tags: ["cms"] },
   });
   if (!response.ok) return [];
   const data = (await response.json()) as { docs?: PublicPostDoc[] };
-  return Array.isArray(data.docs) ? data.docs : [];
+  const docs = Array.isArray(data.docs) ? data.docs : [];
+  return docs.filter((doc): doc is PublicPostDoc => Boolean(visibleToPublic(doc, false)));
 }
 
 export async function findPublicPost(path: string): Promise<PublicPostDoc | null> {

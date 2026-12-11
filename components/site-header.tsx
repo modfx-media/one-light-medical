@@ -26,7 +26,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="site-header-inner">
         <Link href="/" className="site-logo">
-          <img src="/images/logos/white-logo.png" alt={BUSINESS.name} width={220} height={132} />
+          <img src="/images/logos/header-logo-white.png" alt={BUSINESS.name} width={220} height={134} />
         </Link>
 
         <details

@@ -29,6 +29,11 @@ const sans = Nunito_Sans({
    Left unset, nothing is requested and the stack falls back on its own. */
 const adobeKit = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT;
 
+/* GA4 measurement ID. Search Console and Analytics are separate products: the
+   verification meta tag below feeds Search Console, but nothing reaches an
+   Analytics property until a Google tag is on the page. */
+const GA_ID = "G-Y05P55HVBF";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   verification: {
@@ -58,6 +63,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
+
+        {/* Google Analytics 4. The loader and the config call are separate tags
+            because the inline one has to run after gtag.js defines window.gtag.
+            Enhanced measurement covers App Router navigations: GA4 listens for
+            History API changes, so client-side route changes are counted without
+            a manual page_view. */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GA_ID}');
+          `}
+        </Script>
 
         <Script id="microsoft-clarity" strategy="afterInteractive">
           {`

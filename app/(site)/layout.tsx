@@ -31,6 +31,9 @@ const adobeKit = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  verification: {
+    google: "O9iwgxXlCpbLEGrI2l6zN1DY231ww5w2WWpIEB37mjs",
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

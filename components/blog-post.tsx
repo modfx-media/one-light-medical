@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { BlogImage } from "@/components/blog-image";
 import { JsonLd } from "@/components/json-ld";
 import { MarkdownBody } from "@/components/markdown-body";
-import { blogTopic, formatBlogDate, getBlogCards } from "@/lib/blog";
+import { blogTopic, getBlogCards } from "@/lib/blog";
 import { blogCoverOrFallback } from "@/lib/blog-covers";
 import { loadPage, toLocalAsset } from "@/lib/markdown";
 import { getEntryByPath, pathForSlug } from "@/lib/route-map";
@@ -17,7 +17,6 @@ export function BlogPost({ slug }: { slug: string }) {
   if (!document || !entry) notFound();
 
   const { frontmatter, nodes } = document;
-  const published = formatBlogDate(frontmatter.publishedTime, "long");
   const cover = blogCoverOrFallback(entry.path, entry.ogImage, frontmatter.h1);
   const topic = blogTopic(entry);
   const related = getBlogCards()
@@ -40,11 +39,6 @@ export function BlogPost({ slug }: { slug: string }) {
           </p>
           <p className="blog-badge">{topic}</p>
           <h1>{frontmatter.h1}</h1>
-          {published ? (
-            <p className="blog-date">
-              Published <time dateTime={frontmatter.publishedTime}>{published}</time>
-            </p>
-          ) : null}
         </header>
         <figure className="blog-article-cover">
           <BlogImage
@@ -76,9 +70,6 @@ export function BlogPost({ slug }: { slug: string }) {
                       />
                       <span>{post.topic}</span>
                     </figure>
-                    {post.publishedTime ? (
-                      <time dateTime={post.publishedTime}>{formatBlogDate(post.publishedTime)}</time>
-                    ) : null}
                     <h3>{post.h1}</h3>
                     <em>Read article</em>
                   </Link>

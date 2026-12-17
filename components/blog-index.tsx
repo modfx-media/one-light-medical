@@ -47,9 +47,6 @@ export function BlogIndex({ posts }: { posts: BlogCard[] }) {
                   />
                   <span>{post.topic}</span>
                 </figure>
-                {post.publishedTime ? (
-                  <time dateTime={post.publishedTime}>{post.publishedLabel}</time>
-                ) : null}
                 <h3>{post.h1}</h3>
                 <p>{post.excerpt}</p>
                 <em>Read article</em>

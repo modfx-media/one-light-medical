@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BlogImage } from "@/components/blog-image";
 import { BlogIndex } from "@/components/blog-index";
 import { JsonLd } from "@/components/json-ld";
-import { formatBlogDate, getBlogCards } from "@/lib/blog";
+import { getBlogCards } from "@/lib/blog";
 import { mergeCmsCards } from "@/lib/cms/listed-posts";
 import { getPageSchema } from "@/lib/schema";
 import { blogContent, type BlogContent } from "@/lib/cms/content/blog";
@@ -48,11 +48,6 @@ export async function BlogPage({ content = blogContent }: { content?: BlogConten
               <div>
                 <p className="blog-meta">
                   <span>{content.latest}</span>
-                  {featured.publishedTime ? (
-                    <time dateTime={featured.publishedTime}>
-                      {formatBlogDate(featured.publishedTime)}
-                    </time>
-                  ) : null}
                   <span>{featured.topic}</span>
                 </p>
                 <h2>

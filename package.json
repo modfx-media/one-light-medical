@@ -13,6 +13,7 @@
     "generate:types": "payload generate:types",
     "cms:export": "tsx scripts/cms-export.ts",
     "cms:validate-export": "tsx scripts/cms-validate-export.ts",
+    "test:content": "node --import tsx --import ./scripts/register-asset-stub.mjs --test lib/cms/content/page-html.test.ts lib/cms/published.test.ts lib/cms/revalidate-targets.test.ts",
     "cms:import": "tsx scripts/cms-import.ts",
     "verify:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-seo-parity.ts",
     "verify:motion": "node scripts/check-motion.mjs",

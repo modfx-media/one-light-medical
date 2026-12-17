@@ -5,7 +5,13 @@ import { useRef } from "react";
 
 const FORM_ID = "RE5TQcFb6e0bkrE1f7W3";
 
-export function IntakeFormModal() {
+export function IntakeFormModal({
+  label = "One Light Medical Intake Form",
+  title = "One Light Medical Intake Form",
+}: {
+  label?: string;
+  title?: string;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   return (
@@ -15,7 +21,7 @@ export function IntakeFormModal() {
         className="btn btn-gradient"
         onClick={() => dialogRef.current?.showModal()}
       >
-        <span aria-hidden="true">♦️</span> One Light Medical Intake Form
+        <span aria-hidden="true">♦️</span> {label}
       </button>
 
       <dialog
@@ -27,7 +33,7 @@ export function IntakeFormModal() {
         }}
       >
         <header className="intake-modal-head">
-          <h2 id="intake-modal-title">One Light Medical Intake Form</h2>
+          <h2 id="intake-modal-title">{title}</h2>
           <button
             type="button"
             className="intake-modal-close"

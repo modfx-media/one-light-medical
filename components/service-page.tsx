@@ -3,6 +3,13 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { ServiceMotion } from "@/components/service-motion";
 import type { ServiceContent } from "@/content/services";
+import weightLossPhoto from "@/images/weight-loss.jpg";
+
+/** Local designed photos stay on their bundled file. A CMS path replaces them. */
+export function designedImageSrc(src: string): string {
+  if (src === "asset:weight-loss") return weightLossPhoto.src;
+  return src;
+}
 import { BUSINESS, SITE_URL } from "@/lib/site";
 import { getPageSchema } from "@/lib/schema";
 
@@ -53,7 +60,7 @@ export function ServicePage({ service }: { service: ServiceContent }) {
             </p>
           </div>
           <figure className="svc-hero-figure">
-            <img src={service.src} alt={service.alt} width={1080} height={1080} />
+            <img src={designedImageSrc(service.src)} alt={service.alt} width={1080} height={1080} />
             <ul className="svc-tags">
               {service.tags.map((tag) => (
                 <li key={tag}>{tag}</li>
@@ -195,7 +202,7 @@ export function ServicePage({ service }: { service: ServiceContent }) {
             </div>
             {service.extraImage && service.extraImageAlt ? (
               <figure className="svc-extra-figure">
-                <img src={service.extraImage} alt={service.extraImageAlt} />
+                <img src={designedImageSrc(service.extraImage)} alt={service.extraImageAlt} />
               </figure>
             ) : null}
           </div>

@@ -9,6 +9,7 @@ import {
   routingFields,
   seoControlFields,
 } from '@/collections/fields'
+import { pageContentField } from '@/collections/page-content'
 import { previewFromPath } from '@/lib/cms/preview'
 import { pageRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 
@@ -42,6 +43,7 @@ export const Pages: CollectionConfig = {
       name: 'body',
       type: 'richText',
     },
+    pageContentField,
     {
       name: 'layout',
       type: 'blocks',

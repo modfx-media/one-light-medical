@@ -1,12 +1,8 @@
 /**
- * Emits the legacy structured data verbatim.
+ * Emits native JSON-LD for the current page.
  *
- * Each legacy page carries its own complete graph (Organization + WebSite +
- * WebPage, plus Service or BlogPosting where applicable), so the captured
- * blocks are re-serialized untouched rather than rebuilt from parts.
- *
- * The payload is harvested from the old site, so "<" is escaped to stop any
- * stray markup in the source data from closing the script element early.
+ * Graphs are built in lib/schema.ts from verified clinic facts and route
+ * metadata. "<" is escaped so a stray character cannot close the script tag.
  */
 function serialize(graph: unknown): string {
   return JSON.stringify(graph).replace(/</g, "\\u003c");

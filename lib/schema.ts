@@ -1,21 +1,47 @@
 import { getRouteByPath } from "@/lib/content";
+import { toPublicPath } from "@/lib/cms/path";
 import {
   isFiveStarReview,
   type GoogleReview,
   type GoogleReviewsMeta,
 } from "@/lib/reviews";
+import { getEntryByPath } from "@/lib/route-map";
 import { BUSINESS, SITE_URL, SOCIAL_LINKS, SERVICE_NAV } from "@/lib/site";
 
 /**
- * Structured data is reproduced from the live site rather than rebuilt from
- * scratch, so the @id graph Google has already crawled stays intact.
- *
- * Each legacy page carries one Rank Math @graph containing the Organization,
- * WebSite, WebPage and Article/BlogPosting nodes, plus a second standalone block
- * on the home page (MedicalOrganization) and the service pages (Service).
+ * Sitewide MedicalOrganization markup stays in the root layout. Per-route
+ * graphs are built here from verified clinic facts and route-map titles,
+ * rather than replaying harvested Rank Math JSON-LD.
  */
 
 const MEDICAL_ORGANIZATION_ID = `${SITE_URL}/#organization`;
+const MEDICAL_CLINIC_ID = `${SITE_URL}/#clinic`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const PUBLISHER_ID = `${SITE_URL}/#publisher`;
+
+const CLINIC_HOURS = [
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
+    opens: "09:00",
+    closes: "12:00",
+  },
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
+    opens: "15:00",
+    closes: "17:30",
+  },
+] as const;
+
+const CLINIC_ADDRESS = {
+  "@type": "PostalAddress",
+  streetAddress: BUSINESS.streetAddress,
+  addressLocality: BUSINESS.addressLocality,
+  addressRegion: BUSINESS.addressRegion,
+  postalCode: BUSINESS.postalCode,
+  addressCountry: "US",
+} as const;
 
 /**
  * The MedicalOrganization block the legacy site serves on the home page only.
@@ -53,20 +79,7 @@ export function getMedicalOrganizationSchema({
         postalCode: BUSINESS.postalCode,
         addressCountry: "US",
       },
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-          opens: "09:00",
-          closes: "12:00",
-        },
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday"],
-          opens: "15:00",
-          closes: "17:30",
-        },
-      ],
+      openingHoursSpecification: [...CLINIC_HOURS],
       ...(hasAggregateRating
         ? {
             aggregateRating: {
@@ -105,25 +118,128 @@ export function getMedicalOrganizationSchema({
   };
 }
 
-function isMedicalOrganizationBlock(block: unknown): boolean {
-  if (typeof block !== "object" || block === null) return false;
-  const graph = (block as { "@graph"?: unknown[] })["@graph"];
-  const nodes = Array.isArray(graph) ? graph : [block];
-  return nodes.some(
-    (node) => (node as { "@type"?: string })?.["@type"] === "MedicalOrganization",
-  );
+function absoluteUrl(pathOrUrl: string): string {
+  if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) return pathOrUrl;
+  return `${SITE_URL}${pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`}`;
+}
+
+function clinicLogoUrl(): string {
+  return absoluteUrl(BUSINESS.logo);
+}
+
+function publisherNode() {
+  return {
+    "@type": "Organization",
+    "@id": PUBLISHER_ID,
+    name: BUSINESS.name,
+    url: `${SITE_URL}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: clinicLogoUrl(),
+    },
+  };
+}
+
+function medicalClinicNode() {
+  return {
+    "@type": "MedicalClinic",
+    "@id": MEDICAL_CLINIC_ID,
+    name: BUSINESS.name,
+    url: `${SITE_URL}/`,
+    logo: clinicLogoUrl(),
+    image: clinicLogoUrl(),
+    telephone: "+1-806-334-3117",
+    email: BUSINESS.email,
+    sameAs: SOCIAL_LINKS.map((link) => link.href),
+    address: CLINIC_ADDRESS,
+    openingHoursSpecification: [...CLINIC_HOURS],
+  };
+}
+
+function websiteNode() {
+  return {
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    url: `${SITE_URL}/`,
+    name: BUSINESS.name,
+    publisher: { "@id": PUBLISHER_ID },
+    inLanguage: "en-US",
+  };
 }
 
 /**
- * The structured data blocks for a single route.
- *
- * The MedicalOrganization block is filtered out because the root layout now
- * emits it on every page; leaving it here would duplicate the node on the home
- * page. Everything else — WebPage, Service, BlogPosting and the author and
- * publisher nodes they reference — is passed through untouched.
+ * Native JSON-LD for a single route: MedicalClinic plus WebPage, and Article
+ * on blog posts. Author and publisher default to One Light Medical.
  */
 export function getPageSchema(path: string): unknown[] {
-  const route = getRouteByPath(path);
-  if (!route) return [];
-  return route.jsonLd.filter((block) => !isMedicalOrganizationBlock(block));
+  const publicPath = toPublicPath(path);
+  const entry = getEntryByPath(publicPath);
+  const route = getRouteByPath(publicPath);
+  if (!entry && !route) return [];
+
+  const url = `${SITE_URL}${publicPath}`;
+  const name = entry?.title || route?.meta.title || route?.h1 || BUSINESS.name;
+  const description = entry?.metaDescription || route?.meta.description || undefined;
+  const image = entry?.ogImage || route?.meta.openGraph?.image || undefined;
+  const datePublished = entry?.publishedTime || route?.dates.datePublished || undefined;
+  const dateModified =
+    entry?.modifiedTime || route?.dates.dateModified || datePublished || undefined;
+  const isPost = entry?.type === "post" || route?.type === "post";
+  const webpageId = `${url}#webpage`;
+
+  const webpage: Record<string, unknown> = {
+    "@type": "WebPage",
+    "@id": webpageId,
+    url,
+    name,
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": MEDICAL_CLINIC_ID },
+    inLanguage: "en-US",
+  };
+  if (description) webpage.description = description;
+  if (datePublished) webpage.datePublished = datePublished;
+  if (dateModified) webpage.dateModified = dateModified;
+  if (image) webpage.primaryImageOfPage = { "@id": absoluteUrl(image) };
+
+  const graph: Record<string, unknown>[] = [
+    publisherNode(),
+    medicalClinicNode(),
+    websiteNode(),
+    webpage,
+  ];
+
+  if (image) {
+    graph.splice(3, 0, {
+      "@type": "ImageObject",
+      "@id": absoluteUrl(image),
+      url: absoluteUrl(image),
+    });
+  }
+
+  if (isPost) {
+    const article: Record<string, unknown> = {
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline: entry?.h1 || route?.h1 || name,
+      name,
+      url,
+      author: { "@id": PUBLISHER_ID },
+      publisher: { "@id": PUBLISHER_ID },
+      mainEntityOfPage: { "@id": webpageId },
+      isPartOf: { "@id": webpageId },
+      inLanguage: "en-US",
+    };
+    if (description) article.description = description;
+    if (datePublished) article.datePublished = datePublished;
+    if (dateModified) article.dateModified = dateModified;
+    if (image) article.image = { "@id": absoluteUrl(image) };
+    graph.push(article);
+  }
+
+  return [
+    {
+      "@context": "https://schema.org",
+      "@graph": graph,
+    },
+  ];
 }

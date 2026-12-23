@@ -4,129 +4,25 @@ import { GoogleReviewsSection } from "@/components/google-reviews-section";
 import { JsonLd } from "@/components/json-ld";
 import { OutcomeDials } from "@/components/outcome-dials";
 import { RegenerativePillars } from "@/components/regenerative-pillars";
-import faqs from "@/content/faqs.json";
+import { homeContent, type HomeContent } from "@/lib/cms/content/home";
 import { getPageSchema } from "@/lib/schema";
 
-// The FAQ copy is ours, so it gets the markup that describes it. Everything the
-// legacy pages carried is emitted untouched by getPageSchema alongside this.
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.items.map((faq) => ({
-    "@type": "Question",
-    name: faq.q,
-    acceptedAnswer: { "@type": "Answer", text: faq.a },
-  })),
-};
+export function HomePage({ content = homeContent }: { content?: HomeContent }) {
+  const REASONS = content.reasons;
+  const SERVICE_GROUPS = content.serviceGroups;
+  const OUTCOMES = content.outcomes;
+  const faqs = { items: content.faqs };
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.items.map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
+    })),
+  };
 
-const REASONS = [
-  {
-    title: "Comprehensive Pain Relief",
-    copy: "Our tailored treatments target a range of conditions, from knee and hip pain to complex joint degeneration.",
-    src: "/images/home/why-comprehensive-pain-relief.webp",
-    alt: "An older couple sitting close together and smiling",
-  },
-  {
-    title: "Non-Surgical Solutions",
-    copy: "We specialize in non-invasive regenerative medicine, alongside complementary care such as SoftWave and spinal decompression.",
-    src: "/images/home/why-non-surgical-solutions.webp",
-    alt: "A clinician examining a patient's knee",
-  },
-  {
-    title: "Experienced & Compassionate Team",
-    copy: "Our skilled practitioners prioritize your well-being, offering dedicated support and advanced care to help you heal and thrive.",
-    src: "/images/home/why-experienced-team.webp",
-    alt: "Two One Light Medical practitioners in the clinic",
-  },
-] as const;
 
-interface ServiceItem {
-  href: string;
-  title: string;
-  copy: string;
-  src: string;
-  alt: string;
-  id?: string;
-}
-
-interface ServiceGroup {
-  heading: string | null;
-  items: readonly ServiceItem[];
-}
-
-/* Remaining homepage services keep the approved card treatment.
-   Regenerative lives in the three-pillar section above this band.
-   Auto Injury Relief and Chiropractic are intentionally omitted here. */
-const SERVICE_GROUPS: readonly ServiceGroup[] = [
-  {
-    heading: null,
-    items: [
-      {
-        href: "/weight-loss/",
-        title: "Weight Loss & Red Light Therapy",
-        copy: "Medically guided weight loss paired with red light to support metabolism and comfort.",
-        src: "/images/home/card-red-light-therapy.webp",
-        alt: "A red light therapy bed used alongside medically guided weight-loss care",
-      },
-      {
-        href: "/spinal-decompression/",
-        title: "Spinal Decompression",
-        copy: "Relieve pressure on spinal discs and ease back pain",
-        src: "/images/home/card-spinal-decompression.webp",
-        alt: "A practitioner's hands assessing a patient's spine",
-      },
-      {
-        href: "/softwave-trt-treatment/",
-        title: "SoftWave Therapy",
-        copy: "Non-invasive acoustic wave therapy to stimulate natural tissue healing and reduce joint discomfort.",
-        src: "/images/home/card-softwave-therapy.webp",
-        alt: "Close-up of a practitioner's hands cupped together",
-      },
-    ],
-  },
-];
-
-// Figma balances each caption by hand, so the breaks are part of the design
-// rather than a consequence of the box width. They collapse on mobile.
-const OUTCOMES = [
-  {
-    value: 85,
-    note: [
-      "Target Outcome: Up to 85% of",
-      "patients report significant pain",
-      "reduction without surgery.",
-    ],
-  },
-  {
-    value: 90,
-    note: [
-      "Target Outcome: 90% faster",
-      "recovery times using advanced",
-      "SoftWave and Red Light",
-      "therapies.",
-    ],
-  },
-  {
-    value: 78,
-    note: [
-      "Target Outcome: 78% of our",
-      "active patients are 50+ managing",
-      "degenerative joint changes and",
-      "arthritis.",
-    ],
-  },
-  {
-    value: 100,
-    note: [
-      "Target Outcome: 100%",
-      "customized treatment plans",
-      "combining IV therapy, weight loss,",
-      "and regenerative medicine.",
-    ],
-  },
-] as const;
-
-export function HomePage() {
   return (
     <>
       <JsonLd graphs={[...getPageSchema("/"), faqSchema]} />
@@ -136,40 +32,36 @@ export function HomePage() {
               regenerative banner parked at a clearly named placeholder path. */}
           <img
             className="hero-art"
-            src="/images/hero-regenerative-placeholder.png"
-            alt="Cellular illustration representing regenerative medicine"
+            src={content.heroImage}
+            alt={content.heroAlt}
             width={1672}
             height={941}
           />
           <div className="hero-copy">
             <h1>
-              <span className="hero-lead">Find Lasting</span>
-              Regenerative Medicine
-              <br className="br-lg" /> for Joint Pain
+              <span className="hero-lead">{content.heroLead}</span>
+              {content.heroLine}
+              <br className="br-lg" />{` ${content.heroTail}`}
             </h1>
-            <p>
-              At One Light Medical, we lead with regenerative medicine, non-surgical care that
-              targets the source of joint pain, restores mobility, and helps you reclaim an active,
-              pain-free life. Stem cell therapy is one option we may discuss when it fits your plan.
-            </p>
+            <p>{content.heroBody}</p>
             <hr className="hero-rule" />
             <p className="hero-actions">
-              <Link href="/contact/" className="btn btn-gradient">
-                Book Regenerative Care
+              <Link href={content.primaryHref} className="btn btn-gradient">
+                {content.primaryCta}
               </Link>
-              <Link href="/#regen" className="btn btn-ghost">
-                Explore Regenerative Care
+              <Link href={content.secondaryHref} className="btn btn-ghost">
+                {content.secondaryCta}
               </Link>
             </p>
           </div>
         </section>
 
-        <RegenerativePillars />
+        <RegenerativePillars pillars={content.pillars} eyebrow={content.pillarEyebrow} title={content.pillarTitle} cta={content.pillarCta} />
 
         <div className="light-band">
           <img
             className="light-band-art"
-            src="/images/home/services-backdrop.webp"
+            src={content.backdrop}
             alt=""
             width={2907}
             height={1937}
@@ -178,12 +70,12 @@ export function HomePage() {
           <section className="commitment" id="services">
             <div className="wrap commitment-head">
               <h2>
-                At One Light Medical, we&rsquo;re
-                <br className="br-lg" /> committed to providing
-                <br className="br-lg" /> compassionate, non-surgical care
-                <br className="br-lg" /> that truly makes a difference.
+                {content.commitment[0]}
+                <br className="br-lg" />{` ${content.commitment[1]}`}
+                <br className="br-lg" />{` ${content.commitment[2]}`}
+                <br className="br-lg" />{` ${content.commitment[3]}`}
               </h2>
-              <p>Trust us to provide the care, expertise, and encouragement you need to thrive.</p>
+              <p>{content.commitmentBody}</p>
             </div>
 
             {/* Equal at rest, per the frame; hovering or tabbing hands the
@@ -200,7 +92,7 @@ export function HomePage() {
                         <span className="svc-body">
                           <span className="svc-title">{service.title}</span>
                           <span className="svc-copy">{service.copy}</span>
-                          <span className="svc-more">Learn More</span>
+                          <span className="svc-more">{content.learnMore}</span>
                         </span>
                       </Link>
                     </li>
@@ -212,7 +104,7 @@ export function HomePage() {
 
           <section className="why">
             <div className="wrap">
-              <h2>Why One Light Medical Is the Right Choice for Your Pain Relief Journey</h2>
+              <h2>{content.whyTitle}</h2>
               <div className="reason-grid">
                 {REASONS.map((reason) => (
                   <article className="reason" key={reason.title}>
@@ -225,11 +117,11 @@ export function HomePage() {
                 ))}
               </div>
               <p className="why-actions">
-                <Link href="/contact/" className="btn btn-gradient">
-                  Book An Appointment
+                <Link href={content.whyPrimaryHref} className="btn btn-gradient">
+                  {content.whyPrimary}
                 </Link>
-                <Link href="/services/" className="btn btn-aqua">
-                  View All Services
+                <Link href={content.whySecondaryHref} className="btn btn-aqua">
+                  {content.whySecondary}
                 </Link>
               </p>
             </div>
@@ -239,28 +131,23 @@ export function HomePage() {
         <section className="iv-therapy">
           <img
             className="iv-art"
-            src="/images/home/iv-therapy-backdrop.webp"
+            src={content.ivImage}
             alt=""
             width={2880}
             height={1182}
           />
           <div className="iv-panel">
             <h2>
-              IV Therapy to Support
-              <br className="br-lg" /> Cellular Healing
+              {content.ivTitle[0]}
+              <br className="br-lg" />{` ${content.ivTitle[1]}`}
             </h2>
-            <p>
-              While our primary focus is restoring joint function through advanced regenerative
-              medicine, optimal healing requires a strong internal foundation. Our specialized IV
-              Hydration &amp; Nutrient Therapy delivers essential vitamins, antioxidants, and
-              hydration directly into your bloodstream.
-            </p>
+            <p>{content.ivBody}</p>
             <p className="iv-actions">
-              <Link href="/contact/" className="btn btn-gradient">
-                Book An Appointment
+              <Link href={content.ivPrimaryHref} className="btn btn-gradient">
+                {content.ivPrimary}
               </Link>
-              <Link href="/about-us/" className="btn btn-ghost">
-                Learn More
+              <Link href={content.ivSecondaryHref} className="btn btn-ghost">
+                {content.ivSecondary}
               </Link>
             </p>
           </div>
@@ -269,30 +156,24 @@ export function HomePage() {
         <section className="restore">
           <img
             className="restore-art"
-            src="/images/home/restore-right.webp"
+            src={content.restoreImage}
             alt=""
             width={1712}
             height={985}
           />
-          <img className="restore-mark" src="/images/logos/white-logo.png" alt="" aria-hidden="true" />
+          <img className="restore-mark" src={content.restoreMark} alt="" aria-hidden="true" />
           <div className="restore-copy">
             <h2>
-              Restore, Revive, Reclaim
-              <br className="br-lg" /> Your Health
+              {content.restoreTitle[0]}
+              <br className="br-lg" />{` ${content.restoreTitle[1]}`}
             </h2>
-            <p>
-              At One Light Medical, we specialize in non-surgical, natural treatments that provide
-              lasting relief and promote whole-body wellness. Our advanced therapies go beyond
-              masking symptoms, targeting the root causes of pain to support real healing and
-              improved mobility. With a compassionate team dedicated to your well-being, we’re here
-              to help you regain control over your health and live a pain-free, vibrant life.
-            </p>
+            <p>{content.restoreBody}</p>
             <p className="restore-actions">
-              <Link href="/contact/" className="btn btn-gradient">
-                Book An Appointment
+              <Link href={content.restorePrimaryHref} className="btn btn-gradient">
+                {content.restorePrimary}
               </Link>
-              <Link href="/about-us/" className="btn btn-ghost">
-                Learn More
+              <Link href={content.restoreSecondaryHref} className="btn btn-ghost">
+                {content.restoreSecondary}
               </Link>
             </p>
           </div>
@@ -313,25 +194,26 @@ export function HomePage() {
 
           <div className="wrap outcomes-head">
             <h2>
-              Restoring Mobility &amp; Quality of
-              <br className="br-lg" /> Life Through Integrated Care
+              {content.outcomesTitle[0]}
+              <br className="br-lg" />{` ${content.outcomesTitle[1]}`}
             </h2>
-            <p>
-              By leading with regenerative medicine and pairing it with targeted care such as
-              spinal decompression and red light therapy, and stem cell therapy when it belongs in
-              the plan, we help patients address chronic joint pain, support damaged tissue, and
-              regain long-term mobility.
-            </p>
+            <p>{content.outcomesBody}</p>
           </div>
 
           <OutcomeDials items={OUTCOMES} />
         </section>
 
-        <GoogleReviewsSection />
+        <GoogleReviewsSection
+          titleLead={content.reviewsTitleLead}
+          titleRest={content.reviewsTitleRest}
+          intro={content.reviewsIntro}
+          viewAll={content.reviewsViewAll}
+          fallbackSummary={content.reviewsFallback}
+        />
 
         <section className="faq">
           <div className="wrap">
-            <h2>Frequently Asked Questions</h2>
+            <h2>{content.faqTitle}</h2>
             {/* Native disclosure widgets: the answers stay in the document for
                 crawlers and assistive tech whether or not a row is open. */}
             <ul className="faq-list">
@@ -353,23 +235,19 @@ export function HomePage() {
         <section className="closer">
           <img
             className="closer-art"
-            src="/images/home/closer-backdrop.webp"
+            src={content.closerImage}
             alt=""
             width={2880}
             height={1000}
           />
           <div className="closer-panel">
             <h2>
-              Ready to Take the Next Step Toward
-              <br className="br-lg" /> a Healthier You?
+              {content.closerTitle[0]}
+              <br className="br-lg" />{` ${content.closerTitle[1]}`}
             </h2>
-            <p>
-              We provide an integrative approach to regenerative medicine to get you back on the
-              path of a pain-free life. Get started transforming your health today with One Light
-              Medical
-            </p>
-            <Link href="/contact/" className="btn closer-btn">
-              Book An Appointment
+            <p>{content.closerBody}</p>
+            <Link href={content.closerHref} className="btn closer-btn">
+              {content.closerCta}
             </Link>
           </div>
         </section>

@@ -2,17 +2,11 @@ import Link from "next/link";
 
 import { IntakeFormModal } from "@/components/intake-form-modal";
 import { JsonLd } from "@/components/json-ld";
+import { paperworkContent, type PaperworkContent } from "@/lib/cms/content/paperwork";
 import { BUSINESS } from "@/lib/site";
 import { getPageSchema } from "@/lib/schema";
 
-const PAYMENTS = [
-  { label: "Cash / Check", detail: "Accepted in office" },
-  { label: "Cards", detail: "Visa, Mastercard, Discover" },
-  { label: "Cherry", detail: "Financing option — discuss in office" },
-  { label: "Affirm", detail: "Financing option — discuss in office" },
-] as const;
-
-export function PaperworkPage() {
+export function PaperworkPage({ content = paperworkContent }: { content?: PaperworkContent }) {
   return (
     <div className="paper">
       <JsonLd graphs={getPageSchema("/patient-paperwork/")} />
@@ -20,25 +14,22 @@ export function PaperworkPage() {
       <section className="paper-hero">
         <div className="wrap paper-hero-grid">
           <div className="paper-hero-copy">
-            <p className="paper-kicker">Before your visit</p>
-            <h1>Patient Paperwork</h1>
-            <p className="paper-lead">
-              One Light Medical offers our patient forms online so they can be completed in the
-              convenience of your own home or office.
-            </p>
+            <p className="paper-kicker">{content.kicker}</p>
+            <h1>{content.h1}</h1>
+            <p className="paper-lead">{content.lead}</p>
             <p className="paper-actions">
-              <Link href="/contact/" className="btn btn-gradient">
-                Book An Appointment
+              <Link href={content.primaryHref} className="btn btn-gradient">
+                {content.primaryCta}
               </Link>
               <a href={BUSINESS.phoneHref} className="btn btn-ghost">
-                Call {BUSINESS.phone}
+                {content.callPrefix} {BUSINESS.phone}
               </a>
             </p>
           </div>
           <figure className="paper-hero-figure">
             <img
-              src="/wp-content/uploads/2024/10/66ad124acb7ba103764be1fc_hero-pf-01.png"
-              alt="Clipboard and patient paperwork"
+              src={content.image}
+              alt={content.imageAlt}
               width={514}
               height={396}
             />
@@ -49,16 +40,13 @@ export function PaperworkPage() {
       <section className="paper-forms">
         <div className="wrap">
           <header className="paper-section-head">
-            <p className="paper-kicker paper-kicker-brand">Prepare at home</p>
-            <h2>New Patient Paperwork</h2>
-            <p>
-              Completing forms before you arrive keeps the first visit focused on your history and
-              the candidacy exam, not a clipboard in the waiting room.
-            </p>
+            <p className="paper-kicker paper-kicker-brand">{content.prepareKicker}</p>
+            <h2>{content.formsTitle}</h2>
+            <p>{content.formsBody}</p>
           </header>
 
           <div className="paper-form-action">
-            <IntakeFormModal />
+            <IntakeFormModal label={content.intakeLabel} title={content.intakeTitle} />
           </div>
         </div>
       </section>
@@ -66,11 +54,11 @@ export function PaperworkPage() {
       <section className="paper-pay">
         <div className="wrap">
           <header className="paper-section-head">
-            <p className="paper-kicker paper-kicker-brand">At the clinic</p>
-            <h2>Payments We Accept</h2>
+            <p className="paper-kicker paper-kicker-brand">{content.payKicker}</p>
+            <h2>{content.payTitle}</h2>
           </header>
           <ul className="paper-pay-list">
-            {PAYMENTS.map((item) => (
+            {content.payments.map((item) => (
               <li key={item.label}>
                 <strong>{item.label}</strong>
                 <span>{item.detail}</span>
@@ -83,17 +71,14 @@ export function PaperworkPage() {
       <section className="paper-cta">
         <div className="wrap paper-cta-grid">
           <div>
-            <h2>Ready to schedule your visit?</h2>
-            <p>
-              Book a consult at the Amarillo clinic. Bring photo ID, a list of current medications,
-              and any completed forms you already have.
-            </p>
-            <Link href="/contact/" className="btn btn-gradient">
-              Book An Appointment Now
+            <h2>{content.ctaTitle}</h2>
+            <p>{content.ctaBody}</p>
+            <Link href={content.ctaHref} className="btn btn-gradient">
+              {content.ctaLabel}
             </Link>
           </div>
           <div className="paper-cta-contact">
-            <p className="paper-kicker">Call the clinic</p>
+            <p className="paper-kicker">{content.callKicker}</p>
             <a href={BUSINESS.phoneHref}>{BUSINESS.phone}</a>
             <p>
               {BUSINESS.streetAddress}

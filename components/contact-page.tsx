@@ -1,6 +1,7 @@
 import Script from "next/script";
 
 import { JsonLd } from "@/components/json-ld";
+import { contactContent, type ContactContent } from "@/lib/cms/content/contact";
 import { BUSINESS, FOOTER_SOCIAL } from "@/lib/site";
 import { getPageSchema } from "@/lib/schema";
 
@@ -14,20 +15,9 @@ import { getPageSchema } from "@/lib/schema";
    to nothing in a grid whose row is sized by its content, so the drawn
    data-height is used as the starting box and the script grows it from there.
    That also leaves a usable form if the script is blocked. */
-const FORM = {
-  id: "igzUET4yZBVHhMnCB1wJ",
-  name: "Website Contact Ud",
-  height: 905,
-};
-
-/* Working hours and the section headings come from content/pages/contact.md,
-   harvested from the live page in Stage A. Keep them in step with that file. */
-const HOURS = [
-  { days: "Monday – Thursday", time: "9:00AM – 12:00PM, 3:00PM – 5:30PM" },
-  { days: "Friday – Sunday", time: "Closed" },
-];
-
-export function ContactPage() {
+export function ContactPage({ content = contactContent }: { content?: ContactContent }) {
+  const FORM = content.form;
+  const HOURS = content.hours;
   return (
     <div className="contact">
       <JsonLd graphs={getPageSchema("/contact/")} />
@@ -35,18 +25,15 @@ export function ContactPage() {
       <section className="contact-hero">
         <img className="contact-hero-mark" src={BUSINESS.logo} alt="" aria-hidden="true" />
         <div className="wrap contact-hero-inner">
-          <p className="contact-eyebrow">Get in touch</p>
-          <h1>Contact</h1>
-          <p className="contact-lead">
-            Chronic pain treatment in Amarillo, TX. Tell us what you are dealing with and we will
-            help you take the first step toward living pain-free.
-          </p>
+          <p className="contact-eyebrow">{content.eyebrow}</p>
+          <h1>{content.h1}</h1>
+          <p className="contact-lead">{content.lead}</p>
           <ul className="contact-quick">
             <li>
               <a href={BUSINESS.phoneHref}>
                 <PhoneGlyph />
                 <span>
-                  <strong>Call the clinic</strong>
+                  <strong>{content.callLabel}</strong>
                   {BUSINESS.phone}
                 </span>
               </a>
@@ -55,7 +42,7 @@ export function ContactPage() {
               <a href={`mailto:${BUSINESS.email}`}>
                 <MailGlyph />
                 <span>
-                  <strong>Email us</strong>
+                  <strong>{content.emailLabel}</strong>
                   {BUSINESS.email}
                 </span>
               </a>
@@ -68,7 +55,7 @@ export function ContactPage() {
               >
                 <PinGlyph />
                 <span>
-                  <strong>Visit us</strong>
+                  <strong>{content.visitLabel}</strong>
                   {BUSINESS.streetAddress}, {BUSINESS.addressLocality}
                 </span>
               </a>
@@ -90,11 +77,8 @@ export function ContactPage() {
                 panel, with the form as its face. */}
             <div className="contact-form-panel">
               <div className="contact-form-head">
-                <h2>Send us your inquiry!</h2>
-                <p>
-                  We’re happy to answer any questions you have or provide you with an estimate. Just
-                  send us a message in the form below with any questions you have.
-                </p>
+                <h2>{content.formTitle}</h2>
+                <p>{content.formBody}</p>
               </div>
 
               <div className="contact-form-frame">
@@ -121,15 +105,14 @@ export function ContactPage() {
             </div>
 
             <p className="contact-fallback">
-              Form not loading? Call <a href={BUSINESS.phoneHref}>{BUSINESS.phone}</a> or email{" "}
-              <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> and we will pick it up from
-              there.
+              {content.formFallbackLead} <a href={BUSINESS.phoneHref}>{BUSINESS.phone}</a> or email{" "}
+              <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> {content.formFallbackTail}
             </p>
           </div>
 
           <aside className="contact-aside">
             <section className="contact-card">
-              <h2>Have Any Questions?</h2>
+              <h2>{content.questionsTitle}</h2>
               <ul className="contact-details">
                 <li>
                   <PhoneGlyph />
@@ -153,7 +136,7 @@ export function ContactPage() {
             </section>
 
             <section className="contact-card">
-              <h2>Working Hours</h2>
+              <h2>{content.hoursTitle}</h2>
               <dl className="contact-hours">
                 {HOURS.map((row) => (
                   <div key={row.days}>
@@ -165,7 +148,7 @@ export function ContactPage() {
             </section>
 
             <section className="contact-card contact-card-follow">
-              <h2>Follow Us</h2>
+              <h2>{content.followTitle}</h2>
               <p className="contact-social">
                 {FOOTER_SOCIAL.map((item) => (
                   <a key={item.label} href={item.href} rel="noopener noreferrer" target="_blank">

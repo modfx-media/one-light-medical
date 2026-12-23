@@ -5,8 +5,8 @@ import { visibleToPublic } from "@/lib/cms/published";
  * Read-only copy of published Payload posts from the public site.
  *
  * Used only when this process has no database configured, so local preview and
- * builds can render CMS-only posts (and their image overrides) without opening
- * a connection or writing to production.
+ * builds can render CMS-only posts and published page SEO (including Meta Image)
+ * without opening a connection or writing to production.
  */
 const PUBLIC_CMS_ORIGIN = "https://one-light-medical.vercel.app";
 
@@ -63,16 +63,19 @@ async function fetchPublicPosts(): Promise<PublicPostDoc[]> {
   return docs.filter((doc): doc is PublicPostDoc => Boolean(visibleToPublic(doc, false)));
 }
 
-export async function findPublicPost(path: string): Promise<PublicPostDoc | null> {
-  const posts = await loadPublicPosts();
+function findPublicDocByPath<T extends PublicPostDoc>(docs: T[], path: string): T | null {
   const wanted = new Set(queryPathsFor(path));
   return (
-    posts.find((post) => {
-      const raw = post.path || (post.slug ? `/${post.slug}` : "");
+    docs.find((doc) => {
+      const raw = doc.path || (doc.slug ? `/${doc.slug}` : "");
       if (!raw) return false;
       return wanted.has(raw) || wanted.has(toPublicPath(raw));
     }) ?? null
   );
+}
+
+export async function findPublicPost(path: string): Promise<PublicPostDoc | null> {
+  return findPublicDocByPath(await loadPublicPosts(), path);
 }
 
 export type PublicPageDoc = PublicPostDoc;
@@ -91,8 +94,14 @@ export function loadPublicPages(): Promise<PublicPageDoc[]> {
   return pendingPages;
 }
 
+export async function findPublicPage(path: string): Promise<PublicPageDoc | null> {
+  return findPublicDocByPath(await loadPublicPages(), path);
+}
+
 async function fetchPublicPages(): Promise<PublicPageDoc[]> {
-  const url = `${PUBLIC_CMS_ORIGIN}/api/pages?limit=100&depth=0&where[_status][equals]=published`;
+  // depth=2 populates meta.image so a database-less process can emit the
+  // editor's Page social image, matching the Payload query used in production.
+  const url = `${PUBLIC_CMS_ORIGIN}/api/pages?limit=100&depth=2&where[_status][equals]=published`;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(8000),
     next: { revalidate: 300, tags: ["cms"] },

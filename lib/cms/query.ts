@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import { queryPathsFor } from '@/lib/cms/path'
 import { publicFindArgs, visibleToPublic } from '@/lib/cms/published'
 import {
+  findPublicPage,
   findPublicPost,
   loadPublicPages,
   loadPublicPosts,
@@ -67,6 +68,15 @@ async function findByPath(collection: RoutedCollection, paths: string[], draft: 
 export async function queryRoutedContentByPath(path: string): Promise<RoutedContent | null> {
   if (!cmsReady()) {
     if (!publicPostFallbackEnabled()) return null
+    const page = await findPublicPage(path)
+    if (page && page.id != null) {
+      const doc: RoutedDoc = {
+        ...page,
+        id: page.id,
+        meta: page.meta ?? undefined,
+      }
+      return { collection: 'pages', doc }
+    }
     const post = await findPublicPost(path)
     if (!post || post.id == null) return null
     const doc: RoutedDoc = {

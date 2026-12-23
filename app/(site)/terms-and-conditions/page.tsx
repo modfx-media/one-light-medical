@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { CMSRoute } from "@/components/cms/cms-route";
+import { JsonLd } from "@/components/json-ld";
 import { LegalClinicClose, LegalPage } from "@/components/legal-page";
 import { cmsMetadata } from "@/lib/cms/metadata";
 import { buildMetadata } from "@/lib/metadata";
+import { getPageSchema } from "@/lib/schema";
 import { BUSINESS } from "@/lib/site";
 
 export const revalidate = 300;
@@ -15,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   return (
     <CMSRoute path="/terms-and-conditions">
+    <JsonLd graphs={getPageSchema("/terms-and-conditions/")} />
     <LegalPage kicker="Legal" title="Terms & Conditions" updated="September 4, 2026">
       <p>
         These terms cover use of the {BUSINESS.name} website. Visiting the site or sending an

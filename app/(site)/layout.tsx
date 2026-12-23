@@ -5,7 +5,7 @@ import Script from "next/script";
 import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getMedicalOrganizationSchema } from "@/lib/schema";
+import { getClinicSchema } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 import "../globals.css";
 
@@ -54,9 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         ) : null}
       </head>
       <body>
-        {/* Sitewide NAP and service catalog. The Organization and WebSite nodes
-            stay in each page's own graph, matching the legacy markup. */}
-        <JsonLd graphs={[getMedicalOrganizationSchema()]} />
+        {/* Sitewide MedicalClinic NAP, hours, and named clinicians. Each page
+            graph reuses the same clinic @id. */}
+        <JsonLd graphs={[getClinicSchema()]} />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

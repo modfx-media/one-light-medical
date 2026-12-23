@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
 import { CMSRoute } from "@/components/cms/cms-route";
+import { JsonLd } from "@/components/json-ld";
 import { LegalClinicClose, LegalPage } from "@/components/legal-page";
 import { cmsMetadata } from "@/lib/cms/metadata";
 import { buildMetadata } from "@/lib/metadata";
+import { getPageSchema } from "@/lib/schema";
 import { BUSINESS } from "@/lib/site";
 
 export const revalidate = 300;
@@ -15,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   return (
     <CMSRoute path="/privacy-policy">
+    <JsonLd graphs={getPageSchema("/privacy-policy/")} />
     <LegalPage kicker="Legal" title="Privacy Policy" updated="September 4, 2026">
       <p>
         This page explains how {BUSINESS.name} handles information you share with the clinic

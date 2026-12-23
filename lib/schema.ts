@@ -6,16 +6,16 @@ import { getEntryByPath } from "@/lib/route-map";
 import { BUSINESS, SITE_URL, SOCIAL_LINKS, SERVICE_NAV } from "@/lib/site";
 
 /**
- * Sitewide MedicalOrganization markup stays in the root layout. Per-route
- * graphs are built here from verified clinic facts and route-map titles,
- * rather than replaying harvested Rank Math JSON-LD.
+ * Sitewide MedicalClinic markup stays in the root layout. Per-route graphs
+ * reuse the same clinic @id and add WebPage, breadcrumbs, Service, and
+ * BlogPosting from verified clinic facts and route-map titles.
  */
 
-const MEDICAL_ORGANIZATION_ID = `${SITE_URL}/#organization`;
-const MEDICAL_CLINIC_ID = `${SITE_URL}/#clinic`;
+export const MEDICAL_CLINIC_ID = `${SITE_URL}/#clinic`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const PUBLISHER_ID = `${SITE_URL}/#publisher`;
-const REVIEWER_ID = `${SITE_URL}/#josh-nelson`;
+export const JOSH_NELSON_ID = `${SITE_URL}/#josh-nelson`;
+export const ERIN_NELSON_ID = `${SITE_URL}/#erin-nelson`;
 
 const CLINIC_HOURS = [
   {
@@ -41,48 +41,31 @@ const CLINIC_ADDRESS = {
   addressCountry: "US",
 } as const;
 
+const AREA_SERVED = `${BUSINESS.addressLocality}, ${BUSINESS.addressRegion}`;
+
+/** Individual service URLs that should emit a Service node. */
+const SERVICE_PATHS = new Set<string>([
+  ...SERVICE_NAV.map((service) => service.href),
+  "/regenerative/",
+  "/auto-injury/",
+  "/chiropractic-care/",
+]);
+
 /**
- * The MedicalOrganization block the legacy site serves on the home page only.
- * It is hoisted into the root layout so the NAP and the eight-service offer
- * catalog are present sitewide. Patient reviews stay on the page as visible
- * testimonials; they are not emitted as self-serving Review or AggregateRating
- * markup about One Light Medical.
+ * Sitewide clinic graph: one MedicalClinic @id, published NAP and hours,
+ * and the two named clinicians from /about-us/. Geo coordinates are omitted
+ * because they are not published on the site.
  */
-export function getMedicalOrganizationSchema() {
+export function getClinicSchema() {
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-      "@type": "MedicalOrganization",
-      "@id": MEDICAL_ORGANIZATION_ID,
-      name: BUSINESS.name,
-      url: `${SITE_URL}/`,
-      logo: `${SITE_URL}${BUSINESS.logo}`,
-      image: `${SITE_URL}${BUSINESS.logo}`,
-      telephone: "+1-806-334-3117",
-      email: BUSINESS.email,
-      sameAs: SOCIAL_LINKS.map((link) => link.href),
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: BUSINESS.streetAddress,
-        addressLocality: BUSINESS.addressLocality,
-        addressRegion: BUSINESS.addressRegion,
-        postalCode: BUSINESS.postalCode,
-        addressCountry: "US",
-      },
-      openingHoursSpecification: [...CLINIC_HOURS],
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Medical Services",
-        // These labels already match the legacy OfferCatalog entries exactly.
-        itemListElement: SERVICE_NAV.map((service) => ({
-          "@type": "Offer",
-          itemOffered: { "@type": "Service", name: service.label },
-        })),
-      },
-      },
-    ],
+    "@graph": [medicalClinicNode(), joshNelsonNode(), erinNelsonNode()],
   };
+}
+
+/** @deprecated Use getClinicSchema. Kept so existing imports keep compiling. */
+export function getMedicalOrganizationSchema() {
+  return getClinicSchema();
 }
 
 function absoluteUrl(pathOrUrl: string): string {
@@ -174,6 +157,21 @@ function medicalClinicNode() {
     sameAs: SOCIAL_LINKS.map((link) => link.href),
     address: CLINIC_ADDRESS,
     openingHoursSpecification: [...CLINIC_HOURS],
+    areaServed: AREA_SERVED,
+    founder: { "@id": JOSH_NELSON_ID },
+    employee: [{ "@id": JOSH_NELSON_ID }, { "@id": ERIN_NELSON_ID }],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Medical Services",
+      itemListElement: SERVICE_NAV.map((service) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: service.label,
+          url: `${SITE_URL}${service.href}`,
+        },
+      })),
+    },
   };
 }
 
@@ -189,24 +187,78 @@ function websiteNode() {
 }
 
 /**
- * Brock confirmed Dr. Josh Nelson as the medical reviewer. The name matches
- * the About page. No credential suffix is added, because the site does not
- * print one next to his name.
+ * Brock confirmed Dr. Josh Nelson as the medical reviewer. The About page
+ * names him Founder. The node keeps the existing @id and the published name
+ * with no credential suffix. Person is included so reviewedBy stays valid.
  */
-function reviewerNode() {
+function joshNelsonNode() {
   return {
-    "@type": "Person",
-    "@id": REVIEWER_ID,
+    "@type": ["Person", "Physician"],
+    "@id": JOSH_NELSON_ID,
     name: "Dr. Josh Nelson",
+    jobTitle: "Founder",
     url: `${SITE_URL}/about-us/`,
+    image: `${SITE_URL}/images/team/josh-nelson.jpg`,
     worksFor: { "@id": MEDICAL_CLINIC_ID },
   };
 }
 
 /**
- * Native JSON-LD for a single route: MedicalClinic plus WebPage, and
- * BlogPosting on blog posts. Author and publisher stay the Organization
- * "One Light Medical". Blog posts set reviewedBy to Dr. Josh Nelson.
+ * About page: Erin Nelson, FNP-C, Nurse Practitioner. No license number or
+ * social profile is published, so those fields are omitted.
+ */
+function erinNelsonNode() {
+  return {
+    "@type": "Person",
+    "@id": ERIN_NELSON_ID,
+    name: "Erin Nelson, FNP-C",
+    jobTitle: "Nurse Practitioner",
+    url: `${SITE_URL}/about-us/`,
+    image: `${SITE_URL}/images/team/erin-nelson.png`,
+    worksFor: { "@id": MEDICAL_CLINIC_ID },
+  };
+}
+
+function breadcrumbNode(path: string, name: string, isPost: boolean) {
+  const crumbs: { name: string; item: string }[] = [{ name: "Home", item: `${SITE_URL}/` }];
+  if (isPost) {
+    crumbs.push({ name: "Blog", item: `${SITE_URL}/blog/` });
+  } else if (SERVICE_PATHS.has(path)) {
+    crumbs.push({ name: "Our Services", item: `${SITE_URL}/services/` });
+  }
+  crumbs.push({ name, item: `${SITE_URL}${path}` });
+
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${SITE_URL}${path}#breadcrumb`,
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.item,
+    })),
+  };
+}
+
+function serviceNode(path: string, name: string, description?: string) {
+  const url = `${SITE_URL}${path}`;
+  const service: Record<string, unknown> = {
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name,
+    url,
+    provider: { "@id": MEDICAL_CLINIC_ID },
+    areaServed: AREA_SERVED,
+  };
+  if (description) service.description = description;
+  return service;
+}
+
+/**
+ * Native JSON-LD for a single route: MedicalClinic plus WebPage, Service on
+ * service pages, BreadcrumbList on inner pages, and BlogPosting on posts.
+ * Author and publisher stay the Organization "One Light Medical". Blog posts
+ * set reviewedBy to Dr. Josh Nelson.
  */
 export function getPageSchema(path: string, source?: PageSchemaSource): unknown[] {
   const publicPath = toPublicPath(path);
@@ -239,9 +291,11 @@ export function getPageSchema(path: string, source?: PageSchemaSource): unknown[
       ).src
     : harvestedImage || source?.imageUrl || undefined;
   const webpageId = `${url}#webpage`;
+  const crumbName = source?.h1 || entry?.h1 || route?.h1 || name;
+  const isHome = publicPath === "/";
 
   const webpage: Record<string, unknown> = {
-    "@type": "WebPage",
+    "@type": publicPath === "/services/" ? "CollectionPage" : "WebPage",
     "@id": webpageId,
     url,
     name,
@@ -253,24 +307,34 @@ export function getPageSchema(path: string, source?: PageSchemaSource): unknown[
   if (datePublished) webpage.datePublished = datePublished;
   if (dateModified) webpage.dateModified = dateModified;
   if (image) webpage.primaryImageOfPage = { "@id": absoluteUrl(image) };
+  if (!isHome) webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
 
   const graph: Record<string, unknown>[] = [
     publisherNode(),
     medicalClinicNode(),
+    joshNelsonNode(),
+    erinNelsonNode(),
     websiteNode(),
     webpage,
   ];
 
   if (image) {
-    graph.splice(3, 0, {
+    graph.splice(5, 0, {
       "@type": "ImageObject",
       "@id": absoluteUrl(image),
       url: absoluteUrl(image),
     });
   }
 
+  if (!isHome) {
+    graph.push(breadcrumbNode(publicPath, crumbName, isPost));
+  }
+
+  if (SERVICE_PATHS.has(publicPath)) {
+    graph.push(serviceNode(publicPath, source?.h1 || entry?.h1 || route?.h1 || name, description));
+  }
+
   if (isPost) {
-    graph.push(reviewerNode());
     const article: Record<string, unknown> = {
       "@type": "BlogPosting",
       "@id": `${url}#article`,
@@ -279,7 +343,7 @@ export function getPageSchema(path: string, source?: PageSchemaSource): unknown[
       url,
       author: { "@id": PUBLISHER_ID },
       publisher: { "@id": PUBLISHER_ID },
-      reviewedBy: { "@id": REVIEWER_ID },
+      reviewedBy: { "@id": JOSH_NELSON_ID },
       mainEntityOfPage: { "@id": webpageId },
       isPartOf: { "@id": webpageId },
       inLanguage: "en-US",

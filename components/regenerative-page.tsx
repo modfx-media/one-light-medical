@@ -3,7 +3,8 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { RegenBars, RegenOrbit, RegenRings, RegenTimeline } from "@/components/regen-motion";
 import { ServicesNav } from "@/components/services-nav";
-import { BUSINESS, SITE_URL } from "@/lib/site";
+import { BUSINESS } from "@/lib/site";
+import { getPageSchema } from "@/lib/schema";
 
 type Pillar = {
   id: string;
@@ -97,20 +98,10 @@ const STEPS = [
 
 const JUMP = PILLARS.map((item) => ({ id: item.id, label: item.title }));
 
-const pageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${SITE_URL}/regenerative/#webpage`,
-  url: `${SITE_URL}/regenerative/`,
-  name: "Regenerative Medicine in Amarillo, TX | One Light Medical",
-  description:
-    "Stem cell, Wharton's Jelly, and exosome options at One Light Medical in Amarillo. Honest candidacy, clinic-based regenerative care.",
-};
-
 export function RegenerativePage() {
   return (
     <div className="rg">
-      <JsonLd graphs={[pageSchema]} />
+      <JsonLd graphs={getPageSchema("/regenerative/")} />
 
       <section className="rg-hero">
         <div className="wrap rg-hero-grid">

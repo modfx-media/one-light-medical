@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { getRouteMap } from "./route-map";
-import { getMedicalOrganizationSchema, getPageSchema } from "./schema";
+import { getClinicSchema, getPageSchema } from "./schema";
 import { BUSINESS, SITE_URL } from "./site";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,7 +34,11 @@ test("native page schema uses verified Amarillo NAP and never leaks Rank Math au
     assert.equal((clinic?.address as { addressLocality?: string } | undefined)?.addressLocality, "Amarillo");
     assert.equal(clinic?.telephone, "+1-806-334-3117");
     assert.equal(String(clinic?.logo).includes(BUSINESS.logo), true);
-    assert.equal(nodes.some((node) => node["@type"] === "WebPage"), true, path);
+    assert.equal(
+      nodes.some((node) => node["@type"] === "WebPage" || node["@type"] === "CollectionPage"),
+      true,
+      path,
+    );
   }
 });
 
@@ -45,7 +49,7 @@ function assertPostReviewer(nodes: Record<string, unknown>[], path: string) {
   const reviewer = nodes.find((node) => node["@id"] === REVIEWER_ID);
   assert.ok(article, path);
   assert.deepEqual(article?.reviewedBy, { "@id": REVIEWER_ID }, path);
-  assert.equal(reviewer?.["@type"], "Person", path);
+  assert.deepEqual(reviewer?.["@type"], ["Person", "Physician"], path);
   assert.equal(reviewer?.name, "Dr. Josh Nelson", path);
   assert.equal(reviewer?.url, `${SITE_URL}/about-us/`, path);
   assert.deepEqual(reviewer?.worksFor, { "@id": `${SITE_URL}/#clinic` }, path);
@@ -101,7 +105,6 @@ test("non-post pages do not emit reviewedBy", () => {
   for (const path of ["/", "/about-us/", "/contact/", "/blog/", "/knee-pain/"]) {
     const json = serialized(path);
     assert.equal(json.includes("reviewedBy"), false, path);
-    assert.equal(json.includes(REVIEWER_ID), false, path);
   }
 });
 
@@ -135,20 +138,51 @@ function assertNoClinicReviewMarkup(json: string, label: string) {
   assert.equal(json.includes('"review"'), false, `${label} contains review`);
 }
 
-test("sitewide MedicalOrganization schema keeps NAP and omits clinic review markup", () => {
-  const schema = getMedicalOrganizationSchema();
+test("sitewide MedicalClinic schema keeps NAP, hours, clinicians, and omits review markup", () => {
+  const schema = getClinicSchema();
   const json = JSON.stringify(schema);
-  assertNoClinicReviewMarkup(json, "MedicalOrganization");
+  assertNoClinicReviewMarkup(json, "MedicalClinic");
   const graph = (schema as { "@graph": Record<string, unknown>[] })["@graph"];
-  const org = graph.find((node) => node["@type"] === "MedicalOrganization");
-  assert.ok(org);
-  assert.equal(org?.name, BUSINESS.name);
-  assert.equal(org?.telephone, "+1-806-334-3117");
+  const clinic = graph.find((node) => node["@type"] === "MedicalClinic");
+  assert.ok(clinic);
+  assert.equal(clinic?.["@id"], `${SITE_URL}/#clinic`);
+  assert.equal(clinic?.name, BUSINESS.name);
+  assert.equal(clinic?.telephone, "+1-806-334-3117");
   assert.equal(
-    (org?.address as { streetAddress?: string } | undefined)?.streetAddress,
+    (clinic?.address as { streetAddress?: string } | undefined)?.streetAddress,
     BUSINESS.streetAddress,
   );
-  assert.ok(org?.hasOfferCatalog);
+  assert.ok(clinic?.openingHoursSpecification);
+  assert.equal("geo" in (clinic ?? {}), false);
+  assert.ok(clinic?.hasOfferCatalog);
+  const josh = graph.find((node) => node["@id"] === REVIEWER_ID);
+  const erin = graph.find((node) => node["@id"] === `${SITE_URL}/#erin-nelson`);
+  assert.deepEqual(josh?.["@type"], ["Person", "Physician"]);
+  assert.equal(josh?.name, "Dr. Josh Nelson");
+  assert.equal(erin?.["@type"], "Person");
+  assert.equal(erin?.name, "Erin Nelson, FNP-C");
+  assert.equal(erin?.jobTitle, "Nurse Practitioner");
+  assert.equal(json.includes("MedicalOrganization"), false);
+});
+
+test("inner pages emit BreadcrumbList and home does not", () => {
+  assert.equal(serialized("/").includes("BreadcrumbList"), false);
+  for (const path of ["/about-us/", "/contact/", "/stem-cell/", "/blog/", "/chronic-joint-pain/"]) {
+    const crumbs = graphNodes(path).find((node) => node["@type"] === "BreadcrumbList");
+    assert.ok(crumbs, path);
+  }
+});
+
+test("service pages emit Service with provider pointing at the clinic @id", () => {
+  for (const path of ["/stem-cell/", "/knee-pain/", "/regenerative/", "/weight-loss/"]) {
+    const service = graphNodes(path).find((node) => node["@type"] === "Service" && node["@id"]);
+    assert.ok(service, path);
+    assert.deepEqual(service?.provider, { "@id": `${SITE_URL}/#clinic` }, path);
+  }
+  assert.equal(
+    graphNodes("/about-us/").some((node) => node["@type"] === "Service" && node["@id"]),
+    false,
+  );
 });
 
 test("native page schema never emits review or aggregateRating about the clinic", () => {
@@ -166,7 +200,7 @@ test("root layout no longer injects Google reviews into JSON-LD", () => {
   const home = readFileSync(join(root, "components/home-page.tsx"), "utf8");
   const visibleReviews = readFileSync(join(root, "components/google-reviews-section.tsx"), "utf8");
   assert.doesNotMatch(layout, /getDisplayedGoogleReviews/);
-  assert.match(layout, /getMedicalOrganizationSchema\(\)/);
+  assert.match(layout, /getClinicSchema\(\)/);
   assert.match(reviews, /googleReviews/);
   assert.match(home, /GoogleReviewsSection/);
   assert.match(visibleReviews, /What They/);

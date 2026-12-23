@@ -143,8 +143,8 @@ async function checkRoute(path) {
     }
     if (!json.includes("One Light Medical")) fail(`${path} JSON-LD is missing One Light Medical`);
   }
-  if (!json.includes("MedicalOrganization")) {
-    fail(`${path} is missing the sitewide MedicalOrganization block`);
+  if (!json.includes("MedicalClinic") || !json.includes("https://onelightmedical.com/#clinic")) {
+    fail(`${path} is missing the sitewide MedicalClinic block`);
   }
 
   pass(`${path} HTML/JSON-LD is valid and free of legacy author strings`);

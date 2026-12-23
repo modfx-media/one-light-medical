@@ -35,10 +35,12 @@ export async function CMSRoute({
   }
 
   // The designed fallback is what normally emits page JSON-LD. The generic
-  // article renderer replaces that fallback, so CMS-rendered posts would
-  // otherwise ship with no BlogPosting graph.
+  // renderer replaces that fallback, so CMS-rendered routes would otherwise
+  // ship with no page graph.
   const graphs =
-    routed.collection === 'posts' ? getPageSchema(path, schemaSourceFromRouted(routed)) : []
+    routed.collection === 'posts'
+      ? getPageSchema(path, schemaSourceFromRouted(routed))
+      : getPageSchema(path, schemaSourceFromRouted(routed))
 
   return (
     <>

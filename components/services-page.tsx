@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { JsonLd } from "@/components/json-ld";
 import { ServicesNav } from "@/components/services-nav";
-import { BUSINESS, SITE_URL } from "@/lib/site";
+import { BUSINESS } from "@/lib/site";
+import { getPageSchema } from "@/lib/schema";
 
 type ServiceBlock = {
   id: string;
@@ -118,20 +119,10 @@ const JUMP = SERVICES.map((item) => ({
   label: item.id === "weight-loss" ? "Weight Loss" : item.title,
 }));
 
-const pageSchema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "@id": `${SITE_URL}/services/#webpage`,
-  url: `${SITE_URL}/services/`,
-  name: "Our Services | Regenerative Medicine in Amarillo, TX",
-  description:
-    "Stem cell, Wharton's Jelly, exosome, SoftWave, spinal decompression, neuropathy, knee pain, and weight loss with red light therapy at One Light Medical.",
-};
-
 export function ServicesPage() {
   return (
     <div className="hub">
-      <JsonLd graphs={[pageSchema]} />
+      <JsonLd graphs={getPageSchema("/services/")} />
 
       <section className="hub-hero">
         <div className="wrap hub-hero-grid">

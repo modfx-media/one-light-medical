@@ -3,33 +3,11 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { ServiceMotion } from "@/components/service-motion";
 import type { ServiceContent } from "@/content/services";
-import { BUSINESS, SITE_URL } from "@/lib/site";
+import { BUSINESS } from "@/lib/site";
 import { getPageSchema } from "@/lib/schema";
 
-function pageSchema(service: ServiceContent) {
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${SITE_URL}${service.path}#webpage`,
-        url: `${SITE_URL}${service.path}`,
-        name: service.seoName,
-        description: service.seoDescription,
-      },
-      {
-        "@type": "Service",
-        name: service.h1,
-        url: `${SITE_URL}${service.path}`,
-        provider: { "@type": "MedicalClinic", name: BUSINESS.name },
-        areaServed: `${BUSINESS.addressLocality}, ${BUSINESS.addressRegion}`,
-      },
-    ],
-  };
-}
-
 export function ServicePage({ service }: { service: ServiceContent }) {
-  const graphs = service.legacy ? getPageSchema(service.path) : [pageSchema(service)];
+  const graphs = getPageSchema(service.path);
 
   return (
     <div className="svc-page">

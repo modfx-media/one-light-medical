@@ -74,3 +74,31 @@ export async function findPublicPost(path: string): Promise<PublicPostDoc | null
     }) ?? null
   );
 }
+
+export type PublicPageDoc = PublicPostDoc;
+
+let pendingPages: Promise<PublicPageDoc[]> | null = null;
+
+/** Published pages from the public read API, used when this process has no database. */
+export function loadPublicPages(): Promise<PublicPageDoc[]> {
+  if (!pendingPages) {
+    pendingPages = fetchPublicPages().catch((error: unknown) => {
+      pendingPages = null;
+      console.error("[cms] public page fallback failed", error);
+      return [];
+    });
+  }
+  return pendingPages;
+}
+
+async function fetchPublicPages(): Promise<PublicPageDoc[]> {
+  const url = `${PUBLIC_CMS_ORIGIN}/api/pages?limit=100&depth=0&where[_status][equals]=published`;
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(8000),
+    next: { revalidate: 300, tags: ["cms"] },
+  });
+  if (!response.ok) return [];
+  const data = (await response.json()) as { docs?: PublicPageDoc[] };
+  const docs = Array.isArray(data.docs) ? data.docs : [];
+  return docs.filter((doc): doc is PublicPageDoc => Boolean(visibleToPublic(doc, false)));
+}

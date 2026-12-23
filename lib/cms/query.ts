@@ -3,7 +3,13 @@ import { getPayload } from 'payload'
 
 import { queryPathsFor } from '@/lib/cms/path'
 import { publicFindArgs, visibleToPublic } from '@/lib/cms/published'
-import { findPublicPost, publicPostFallbackEnabled } from '@/lib/cms/public-posts'
+import {
+  findPublicPost,
+  loadPublicPages,
+  loadPublicPosts,
+  publicPostFallbackEnabled,
+  type PublicPostDoc,
+} from '@/lib/cms/public-posts'
 import { withCMS } from '@/lib/cms/safe'
 import config from '@payload-config'
 
@@ -84,8 +90,41 @@ export async function queryRoutedContentByPath(path: string): Promise<RoutedCont
   }, null)
 }
 
+function routedFromPublicDoc(
+  collection: RoutedCollection,
+  doc: PublicPostDoc,
+): RoutedContent | null {
+  if (doc.id == null) return null
+  const visible = visibleToPublic(
+    {
+      ...doc,
+      id: doc.id,
+      meta: doc.meta ?? undefined,
+    } as RoutedDoc,
+    false,
+  )
+  return visible ? { collection, doc: visible } : null
+}
+
+async function queryPublicSitemapDocs(): Promise<RoutedContent[]> {
+  const [pages, posts] = await Promise.all([loadPublicPages(), loadPublicPosts()])
+  return [
+    ...pages.flatMap((doc) => {
+      const routed = routedFromPublicDoc('pages', doc)
+      return routed ? [routed] : []
+    }),
+    ...posts.flatMap((doc) => {
+      const routed = routedFromPublicDoc('posts', doc)
+      return routed ? [routed] : []
+    }),
+  ]
+}
+
 export async function queryPublishedSitemapDocs(): Promise<RoutedContent[]> {
-  if (!cmsReady()) return []
+  if (!cmsReady()) {
+    if (!publicPostFallbackEnabled()) return []
+    return queryPublicSitemapDocs()
+  }
   return withCMS(async () => {
     const payload = await getPayload({ config })
     const reading = publicFindArgs(false)

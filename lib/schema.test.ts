@@ -38,15 +38,55 @@ test("native page schema uses verified Amarillo NAP and never leaks Rank Math au
   }
 });
 
-test("blog posts use One Light Medical as Article author and publisher", () => {
+test("blog posts use One Light Medical as BlogPosting author and publisher", () => {
   const nodes = graphNodes("/chronic-joint-pain/");
-  const article = nodes.find((node) => node["@type"] === "Article");
+  const article = nodes.find((node) => node["@type"] === "BlogPosting");
   const publisher = nodes.find((node) => node["@id"] === `${SITE_URL}/#publisher`);
   assert.ok(article);
   assert.equal(publisher?.["@type"], "Organization");
   assert.equal(publisher?.name, "One Light Medical");
   assert.deepEqual(article?.author, { "@id": `${SITE_URL}/#publisher` });
   assert.deepEqual(article?.publisher, { "@id": `${SITE_URL}/#publisher` });
+  assert.equal(article?.reviewedBy, undefined);
+  assert.ok(article?.datePublished);
+  assert.ok(article?.dateModified);
+  assert.ok(article?.image);
+});
+
+test("CMS-only posts emit BlogPosting with dates and image even without a route-map entry", () => {
+  const graphs = getPageSchema("/body-composition-analysis/", {
+    collection: "posts",
+    title: "How Body Composition Testing Supports Health Goals",
+    h1: "Understanding Body Composition Analysis in Amarillo Clinics",
+    description: "Learn how body composition analysis in Amarillo helps track muscle, fat, and progress.",
+    imageUrl: "https://onelightmedical.com/api/media/file/scott-webb-5IsdIqwwNP4-unsplash.jpg/",
+    imageAlt: "Body Composition",
+    datePublished: "2026-12-21T12:00:00.000Z",
+    dateModified: "2026-12-07T06:08:23.747Z",
+  }) as { "@graph"?: Record<string, unknown>[] }[];
+  const nodes = graphs.flatMap((graph) => graph["@graph"] ?? []);
+  const article = nodes.find((node) => node["@type"] === "BlogPosting");
+  assert.ok(article);
+  assert.equal(article?.headline, "Understanding Body Composition Analysis in Amarillo Clinics");
+  assert.deepEqual(article?.author, { "@id": `${SITE_URL}/#publisher` });
+  assert.equal(article?.datePublished, "2026-12-21T12:00:00.000Z");
+  assert.equal(article?.dateModified, "2026-12-21T12:00:00.000Z");
+  assert.equal(article?.reviewedBy, undefined);
+  const image = article?.image as { "@id"?: string } | undefined;
+  assert.equal(
+    image?.["@id"],
+    "https://onelightmedical.com/api/media/file/scott-webb-5IsdIqwwNP4-unsplash.jpg",
+  );
+  const json = JSON.stringify(graphs);
+  assert.equal(json.includes("reviewedBy"), false);
+  assert.equal(json.includes("aggregateRating"), false);
+  assert.equal(json.includes("byron"), false);
+});
+
+test("CMS-rendered posts emit JSON-LD from the generic article route", () => {
+  const source = readFileSync(join(root, "components/cms/cms-route.tsx"), "utf8");
+  assert.match(source, /getPageSchema\(path, schemaSourceFromRouted\(routed\)\)/);
+  assert.match(source, /<JsonLd graphs=\{graphs\} \/>/);
 });
 
 test("every harvested route that still asks for page schema stays free of byron", () => {

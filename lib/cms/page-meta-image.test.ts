@@ -143,8 +143,8 @@ test('page social images keep the editor file even when posts would swap it', ()
 test('post social images stay on the existing cover helper', () => {
   const source = readFileSync(join(root, 'lib/cms/metadata.ts'), 'utf8')
   assert.match(source, /blogCoverOrFallback/)
-  assert.match(source, /if \(routed\.collection === 'posts'\) return withPostCover/)
-  assert.match(source, /return withPageMetaImage/)
+  assert.match(source, /routed\.collection === 'posts' \? withPostCover/)
+  assert.match(source, /withPageMetaImage/)
   const post: RoutedContent = {
     collection: 'posts',
     doc: { id: 9, path: '/chronic-joint-pain', meta: { image: BRANDED } },

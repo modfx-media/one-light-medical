@@ -5,7 +5,6 @@ import Script from "next/script";
 import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getDisplayedGoogleReviews } from "@/lib/google-reviews";
 import { getMedicalOrganizationSchema } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site";
 import "../globals.css";
@@ -41,9 +40,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const reviews = await getDisplayedGoogleReviews();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={sans.variable}>
       <head>
@@ -59,7 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Sitewide NAP and service catalog. The Organization and WebSite nodes
             stay in each page's own graph, matching the legacy markup. */}
-        <JsonLd graphs={[getMedicalOrganizationSchema(reviews)]} />
+        <JsonLd graphs={[getMedicalOrganizationSchema()]} />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

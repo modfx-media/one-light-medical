@@ -38,6 +38,21 @@ test("native page schema uses verified Amarillo NAP and never leaks Rank Math au
   }
 });
 
+const REVIEWER_ID = `${SITE_URL}/#josh-nelson`;
+
+function assertPostReviewer(nodes: Record<string, unknown>[], path: string) {
+  const article = nodes.find((node) => node["@type"] === "BlogPosting");
+  const reviewer = nodes.find((node) => node["@id"] === REVIEWER_ID);
+  assert.ok(article, path);
+  assert.deepEqual(article?.reviewedBy, { "@id": REVIEWER_ID }, path);
+  assert.equal(reviewer?.["@type"], "Person", path);
+  assert.equal(reviewer?.name, "Dr. Josh Nelson", path);
+  assert.equal(reviewer?.url, `${SITE_URL}/about-us/`, path);
+  assert.deepEqual(reviewer?.worksFor, { "@id": `${SITE_URL}/#clinic` }, path);
+  assert.equal(String(reviewer?.name).includes("DC"), false, path);
+  assert.equal("honorificSuffix" in (reviewer ?? {}), false, path);
+}
+
 test("blog posts use One Light Medical as BlogPosting author and publisher", () => {
   const nodes = graphNodes("/chronic-joint-pain/");
   const article = nodes.find((node) => node["@type"] === "BlogPosting");
@@ -47,7 +62,7 @@ test("blog posts use One Light Medical as BlogPosting author and publisher", () 
   assert.equal(publisher?.name, "One Light Medical");
   assert.deepEqual(article?.author, { "@id": `${SITE_URL}/#publisher` });
   assert.deepEqual(article?.publisher, { "@id": `${SITE_URL}/#publisher` });
-  assert.equal(article?.reviewedBy, undefined);
+  assertPostReviewer(nodes, "/chronic-joint-pain/");
   assert.ok(article?.datePublished);
   assert.ok(article?.dateModified);
   assert.ok(article?.image);
@@ -71,16 +86,30 @@ test("CMS-only posts emit BlogPosting with dates and image even without a route-
   assert.deepEqual(article?.author, { "@id": `${SITE_URL}/#publisher` });
   assert.equal(article?.datePublished, "2026-12-21T12:00:00.000Z");
   assert.equal(article?.dateModified, "2026-12-21T12:00:00.000Z");
-  assert.equal(article?.reviewedBy, undefined);
+  assertPostReviewer(nodes, "/body-composition-analysis/");
   const image = article?.image as { "@id"?: string } | undefined;
   assert.equal(
     image?.["@id"],
     "https://onelightmedical.com/api/media/file/scott-webb-5IsdIqwwNP4-unsplash.jpg",
   );
   const json = JSON.stringify(graphs);
-  assert.equal(json.includes("reviewedBy"), false);
   assert.equal(json.includes("aggregateRating"), false);
   assert.equal(json.includes("byron"), false);
+});
+
+test("non-post pages do not emit reviewedBy", () => {
+  for (const path of ["/", "/about-us/", "/contact/", "/blog/", "/knee-pain/"]) {
+    const json = serialized(path);
+    assert.equal(json.includes("reviewedBy"), false, path);
+    assert.equal(json.includes(REVIEWER_ID), false, path);
+  }
+});
+
+test("every harvested blog post names Dr. Josh Nelson as reviewedBy", () => {
+  for (const entry of getRouteMap()) {
+    if (entry.type !== "post") continue;
+    assertPostReviewer(graphNodes(entry.path), entry.path);
+  }
 });
 
 test("CMS-rendered posts emit JSON-LD from the generic article route", () => {

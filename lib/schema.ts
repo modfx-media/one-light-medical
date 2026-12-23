@@ -15,6 +15,7 @@ const MEDICAL_ORGANIZATION_ID = `${SITE_URL}/#organization`;
 const MEDICAL_CLINIC_ID = `${SITE_URL}/#clinic`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const PUBLISHER_ID = `${SITE_URL}/#publisher`;
+const REVIEWER_ID = `${SITE_URL}/#josh-nelson`;
 
 const CLINIC_HOURS = [
   {
@@ -188,10 +189,24 @@ function websiteNode() {
 }
 
 /**
+ * Brock confirmed Dr. Josh Nelson as the medical reviewer. The name matches
+ * the About page. No credential suffix is added, because the site does not
+ * print one next to his name.
+ */
+function reviewerNode() {
+  return {
+    "@type": "Person",
+    "@id": REVIEWER_ID,
+    name: "Dr. Josh Nelson",
+    url: `${SITE_URL}/about-us/`,
+    worksFor: { "@id": MEDICAL_CLINIC_ID },
+  };
+}
+
+/**
  * Native JSON-LD for a single route: MedicalClinic plus WebPage, and
- * BlogPosting on blog posts. Author and publisher default to the
- * Organization "One Light Medical". Posts have no medical-reviewer field,
- * so reviewedBy is omitted until the client confirms a reviewer [confirm].
+ * BlogPosting on blog posts. Author and publisher stay the Organization
+ * "One Light Medical". Blog posts set reviewedBy to Dr. Josh Nelson.
  */
 export function getPageSchema(path: string, source?: PageSchemaSource): unknown[] {
   const publicPath = toPublicPath(path);
@@ -255,6 +270,7 @@ export function getPageSchema(path: string, source?: PageSchemaSource): unknown[
   }
 
   if (isPost) {
+    graph.push(reviewerNode());
     const article: Record<string, unknown> = {
       "@type": "BlogPosting",
       "@id": `${url}#article`,
@@ -263,6 +279,7 @@ export function getPageSchema(path: string, source?: PageSchemaSource): unknown[
       url,
       author: { "@id": PUBLISHER_ID },
       publisher: { "@id": PUBLISHER_ID },
+      reviewedBy: { "@id": REVIEWER_ID },
       mainEntityOfPage: { "@id": webpageId },
       isPartOf: { "@id": webpageId },
       inLanguage: "en-US",

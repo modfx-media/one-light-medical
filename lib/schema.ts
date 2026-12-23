@@ -1,10 +1,5 @@
 import { getRouteByPath } from "@/lib/content";
 import { toPublicPath } from "@/lib/cms/path";
-import {
-  isFiveStarReview,
-  type GoogleReview,
-  type GoogleReviewsMeta,
-} from "@/lib/reviews";
 import { getEntryByPath } from "@/lib/route-map";
 import { BUSINESS, SITE_URL, SOCIAL_LINKS, SERVICE_NAV } from "@/lib/site";
 
@@ -46,18 +41,11 @@ const CLINIC_ADDRESS = {
 /**
  * The MedicalOrganization block the legacy site serves on the home page only.
  * It is hoisted into the root layout so the NAP and the eight-service offer
- * catalog are present sitewide.
+ * catalog are present sitewide. Patient reviews stay on the page as visible
+ * testimonials; they are not emitted as self-serving Review or AggregateRating
+ * markup about One Light Medical.
  */
-export function getMedicalOrganizationSchema({
-  reviews,
-  meta,
-}: {
-  reviews: GoogleReview[];
-  meta: GoogleReviewsMeta;
-}) {
-  const visibleReviews = reviews.filter(isFiveStarReview);
-  const hasAggregateRating = meta.rating > 0 && meta.reviewCount > 0;
-
+export function getMedicalOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -80,30 +68,6 @@ export function getMedicalOrganizationSchema({
         addressCountry: "US",
       },
       openingHoursSpecification: [...CLINIC_HOURS],
-      ...(hasAggregateRating
-        ? {
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: meta.rating,
-              reviewCount: meta.reviewCount,
-              bestRating: "5",
-            },
-          }
-        : {}),
-      ...(visibleReviews.length > 0
-        ? {
-            review: visibleReviews.map((review) => ({
-              "@type": "Review",
-              author: { "@type": "Person", name: review.name },
-              reviewRating: {
-                "@type": "Rating",
-                ratingValue: "5",
-                bestRating: "5",
-              },
-              reviewBody: review.quote,
-            })),
-          }
-        : {}),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Medical Services",

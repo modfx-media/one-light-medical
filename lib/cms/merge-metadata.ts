@@ -27,6 +27,46 @@ function canonicalHref(value: string): string {
   return `${SITE_URL}${toPublicPath(path)}`
 }
 
+/** Absolute self-referencing canonical for a public path, with trailing slash. */
+export function selfCanonicalHref(path: string): string {
+  return `${SITE_URL}${toPublicPath(path)}`
+}
+
+function existingCanonical(metadata: Metadata): string | undefined {
+  const canonical = metadata.alternates?.canonical
+  if (typeof canonical === 'string') return publishedMetaText(canonical)
+  if (canonical instanceof URL) return publishedMetaText(canonical.href)
+  if (canonical && typeof canonical === 'object' && 'url' in canonical) {
+    const url = (canonical as { url?: unknown }).url
+    if (typeof url === 'string') return publishedMetaText(url)
+    if (url instanceof URL) return publishedMetaText(url.href)
+  }
+  return undefined
+}
+
+/**
+ * Every indexable page needs a self-referencing canonical, even when the
+ * editor left `canonicalUrl` empty and the path is not in the harvested
+ * route map. An editor-supplied canonical is left unchanged.
+ */
+export function withSelfCanonical(path: string, metadata: Metadata): Metadata {
+  if (existingCanonical(metadata)) return metadata
+  const href = selfCanonicalHref(path)
+  const openGraph =
+    metadata.openGraph && typeof metadata.openGraph === 'object' && !Array.isArray(metadata.openGraph)
+      ? metadata.openGraph
+      : undefined
+  const ogUrl =
+    openGraph && 'url' in openGraph && typeof openGraph.url === 'string'
+      ? publishedMetaText(openGraph.url)
+      : undefined
+  return {
+    ...metadata,
+    alternates: { ...metadata.alternates, canonical: href },
+    openGraph: patchOpenGraph(metadata.openGraph, ogUrl ? {} : { url: href }),
+  }
+}
+
 function patchOpenGraph(
   current: Metadata['openGraph'],
   patch: { title?: string; description?: string; url?: string },

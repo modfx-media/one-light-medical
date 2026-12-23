@@ -138,8 +138,8 @@ async function checkRoute(path) {
     if (!json.includes("WebPage")) fail(`${path} JSON-LD is missing WebPage`);
   }
   if (path === "/chronic-joint-pain/") {
-    if (!json.includes('"Article"') && !json.includes('"@type":"Article"')) {
-      fail(`${path} JSON-LD is missing Article`);
+    if (!json.includes('"BlogPosting"') && !json.includes('"Article"')) {
+      fail(`${path} JSON-LD is missing BlogPosting/Article`);
     }
     if (!json.includes("One Light Medical")) fail(`${path} JSON-LD is missing One Light Medical`);
   }

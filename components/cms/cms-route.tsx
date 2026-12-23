@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 
 import { LivePreviewListener } from '@/components/cms/live-preview-listener'
 import { RenderRoutedContent } from '@/components/cms/render-routed-content'
+import { JsonLd } from '@/components/json-ld'
 import { childrenAreDesigned, selectRoutedBody } from '@/lib/cms/designed-page'
 import { queryRoutedContentByPath } from '@/lib/cms/query'
+import { getPageSchema, schemaSourceFromRouted } from '@/lib/schema'
 
 export async function CMSRoute({
   path,
@@ -32,9 +34,16 @@ export async function CMSRoute({
     )
   }
 
+  // The designed fallback is what normally emits page JSON-LD. The generic
+  // article renderer replaces that fallback, so CMS-rendered posts would
+  // otherwise ship with no BlogPosting graph.
+  const graphs =
+    routed.collection === 'posts' ? getPageSchema(path, schemaSourceFromRouted(routed)) : []
+
   return (
     <>
       {draft.isEnabled ? <LivePreviewListener /> : null}
+      {graphs.length > 0 ? <JsonLd graphs={graphs} /> : null}
       <RenderRoutedContent
         doc={routed.doc}
         fallback={children}

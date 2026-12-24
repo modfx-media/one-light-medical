@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { GoogleReviewsSection } from "@/components/google-reviews-section";
@@ -134,12 +135,14 @@ export function HomePage() {
         <section className="hero">
           {/* TODO: final hero art is being reworked. This file is the client-supplied
               regenerative banner parked at a clearly named placeholder path. */}
-          <img
+          <Image
             className="hero-art"
             src="/images/hero-regenerative-placeholder.png"
             alt="Cellular illustration representing regenerative medicine"
-            width={1672}
-            height={941}
+            fill
+            sizes="(max-width: 900px) 180vh, 100vw"
+            preload
+            fetchPriority="high"
           />
           <div className="hero-copy">
             <h1>

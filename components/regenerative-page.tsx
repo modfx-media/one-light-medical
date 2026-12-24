@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { JsonLd } from "@/components/json-ld";
@@ -124,11 +125,13 @@ export function RegenerativePage() {
             </p>
           </div>
           <div className="rg-hero-figure">
-            <img
+            <Image
               src="/images/hero-regenerative-placeholder.png"
               alt="Cellular illustration representing regenerative medicine"
-              width={808}
-              height={515}
+              fill
+              sizes="(max-width: 900px) 130vw, 640px"
+              preload
+              fetchPriority="high"
             />
             <RegenOrbit />
           </div>

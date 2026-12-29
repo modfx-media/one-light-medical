@@ -1,22 +1,42 @@
 import { SITE_URL } from '@/lib/site'
 
+const PRODUCTION_HOSTS = new Set(['onelightmedical.com', 'www.onelightmedical.com'])
+
+function hostnameOf(host: string): string {
+  return host.trim().replace(/:\d+$/, '').toLowerCase()
+}
+
+function allowedHosts(): Set<string> {
+  const hosts = new Set(PRODUCTION_HOSTS)
+  hosts.add('localhost')
+  hosts.add('127.0.0.1')
+  for (const value of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+    if (!value) continue
+    hosts.add(hostnameOf(value.replace(/^https?:\/\//, '')))
+  }
+  return hosts
+}
+
+function isLocalHost(host: string): boolean {
+  const name = hostnameOf(host)
+  return name === 'localhost' || name === '127.0.0.1'
+}
+
 /**
  * Origin used to fetch the HTML page that a twin is built from.
- * Preview deployments must read their own host, never production.
+ * Only the production hosts, this deployment's Vercel URLs, and localhost
+ * are accepted. Any other Host / X-Forwarded-Host falls back to production.
  */
 export function renderOrigin(request: Request): string {
   const headers = request.headers
   const forwardedHost = headers.get('x-forwarded-host')?.split(',')[0]?.trim()
   const host = forwardedHost || headers.get('host')?.trim()
-  if (host) {
-    const protoHeader = headers.get('x-forwarded-proto')?.split(',')[0]?.trim()
-    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)
-    const proto = protoHeader || (local ? 'http' : 'https')
+  if (host && allowedHosts().has(hostnameOf(host))) {
+    const proto = isLocalHost(host) ? 'http' : 'https'
     return `${proto}://${host}`
   }
 
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
-  return process.env.NEXT_PUBLIC_SERVER_URL || SITE_URL
+  return SITE_URL
 }
 
 export function htmlFetchHeaders(): HeadersInit {

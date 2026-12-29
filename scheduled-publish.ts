@@ -1,4 +1,11 @@
-import type { CollectionBeforeOperationHook, Config, Field, Plugin, Where } from "payload";
+import type {
+  CollectionAfterChangeHook,
+  CollectionBeforeOperationHook,
+  Config,
+  Field,
+  Plugin,
+  Where,
+} from "payload";
 
 /**
  * Scheduled publishing guard (added 12 Oct 2026).
@@ -65,6 +72,7 @@ export const scheduledPublishPlugin =
       };
     });
     const existingRun = config.jobs?.access?.run;
+    const existingOverrides = config.jobs?.jobsCollectionOverrides;
     return {
       ...config,
       collections,
@@ -73,6 +81,38 @@ export const scheduledPublishPlugin =
         access: {
           ...(config.jobs?.access || {}),
           run: existingRun ? async (args: any) => cronOrUser(args) || (await (existingRun as any)(args)) : cronOrUser,
+        },
+        runHooks: true,
+        jobsCollectionOverrides: (args) => {
+          const base = existingOverrides ? existingOverrides(args) : args.defaultJobsCollection;
+          return {
+            ...base,
+            hooks: {
+              ...base.hooks,
+              afterChange: [
+                ...(base.hooks?.afterChange || []),
+                (async ({ doc, req }) => {
+                  if (doc?.taskSlug !== "schedulePublish" || !doc.completedAt) return;
+                  const { revalidateScheduledPublish } = await import("./lib/cms/revalidate");
+                  let published: unknown;
+                  const id = doc.input?.doc?.value;
+                  if (id != null) {
+                    try {
+                      published = await req.payload.findByID({
+                        collection: "posts",
+                        id,
+                        depth: 0,
+                        overrideAccess: true,
+                      });
+                    } catch {
+                      published = undefined;
+                    }
+                  }
+                  await revalidateScheduledPublish(published);
+                }) satisfies CollectionAfterChangeHook,
+              ],
+            },
+          };
         },
       },
     };

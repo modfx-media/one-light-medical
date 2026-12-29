@@ -50,6 +50,26 @@ export function pathsForPost(doc: unknown, previous?: unknown): string[] {
   ]
 }
 
+/**
+ * Surfaces that must refresh when a scheduled post becomes public.
+ * A future `publishedAt` can pass with no document write, so these paths
+ * cannot rely on afterChange alone.
+ */
+export function pathsForScheduledPublish(doc?: unknown): string[] {
+  const postPaths = doc ? pathsForPost(doc) : []
+  return [
+    ...new Set([
+      ...postPaths,
+      '/blog',
+      '/blog/',
+      '/md-twin/blog',
+      '/blog.md',
+      '/sitemap.xml',
+      ...LLMS_PATHS,
+    ]),
+  ]
+}
+
 /** Globals have no path. Refresh the root layout, which wraps every public route. */
 export function pathsForGlobal(): string[] {
   return ['/', ...LLMS_PATHS]

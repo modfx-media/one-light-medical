@@ -46,3 +46,8 @@ export async function revalidatePostDoc(doc: unknown, previous?: unknown): Promi
 export async function revalidateGlobals(): Promise<void> {
   await revalidateCmsCache(pathsForGlobal(), { layout: true })
 }
+
+export async function revalidateScheduledPublish(doc?: unknown): Promise<void> {
+  const { pathsForScheduledPublish } = await import('@/lib/cms/revalidate-targets')
+  await revalidateCmsCache(pathsForScheduledPublish(doc))
+}

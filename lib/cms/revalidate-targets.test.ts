@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { pathsForGlobal, pathsForPage, pathsForPost } from './revalidate-targets'
+import { pathsForGlobal, pathsForPage, pathsForPost, pathsForScheduledPublish } from './revalidate-targets'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -79,6 +79,53 @@ test('globals revalidate the root layout path', () => {
   assert.deepEqual(pathsForGlobal(), ['/', '/llms.txt', '/llms-full.txt'])
 })
 
+test('scheduled publish refreshes sitemap, blog, twins, and llms files', () => {
+  assert.deepEqual(pathsForScheduledPublish(), [
+    '/blog',
+    '/blog/',
+    '/md-twin/blog',
+    '/blog.md',
+    '/sitemap.xml',
+    '/llms.txt',
+    '/llms-full.txt',
+  ])
+  const withPost = pathsForScheduledPublish({
+    path: '/non-surgical-knee-treatment-vs-waiting',
+    slug: 'non-surgical-knee-treatment-vs-waiting',
+  })
+  for (const path of [
+    '/non-surgical-knee-treatment-vs-waiting/',
+    '/md-twin/non-surgical-knee-treatment-vs-waiting',
+    '/non-surgical-knee-treatment-vs-waiting.md',
+    '/blog/',
+    '/sitemap.xml',
+    '/llms.txt',
+    '/llms-full.txt',
+  ]) {
+    assert.equal(withPost.includes(path), true, path)
+  }
+})
+
+test('scheduled publish and sitemap data use a bounded time-based refresh', () => {
+  const sitemap = readFileSync(join(root, 'app/sitemap.ts'), 'utf8')
+  const query = readFileSync(join(root, 'lib/cms/query.ts'), 'utf8')
+  const cache = readFileSync(join(root, 'lib/cms/sitemap-cache.ts'), 'utf8')
+  const plugin = readFileSync(join(root, 'scheduled-publish.ts'), 'utf8')
+  const cron = readFileSync(join(root, 'vercel.json'), 'utf8')
+  const route = readFileSync(join(root, 'app/api/revalidate-public/route.ts'), 'utf8')
+
+  assert.match(sitemap, /export const revalidate = 900/)
+  assert.match(cache, /SITEMAP_DATA_REVALIDATE_SECONDS = 900/)
+  assert.match(query, /unstable_cache/)
+  assert.match(query, /tags: \['cms'\]/)
+  assert.match(plugin, /schedulePublish/)
+  assert.match(plugin, /revalidateScheduledPublish/)
+  assert.match(plugin, /runHooks: true/)
+  assert.match(cron, /\/api\/revalidate-public\//)
+  assert.match(cron, /\*\/15 \* \* \* \*/)
+  assert.match(route, /revalidateScheduledPublish/)
+})
+
 test('pages, posts, and globals register revalidation hooks', () => {
   const pages = readFileSync(join(root, 'collections/Pages.ts'), 'utf8')
   const posts = readFileSync(join(root, 'collections/Posts.ts'), 'utf8')
@@ -118,7 +165,6 @@ test('routes that read CMS content revalidate every 300 seconds', () => {
     'app/(site)/weight-loss/page.tsx',
     'app/(site)/whartons-jelly/page.tsx',
     'app/(site)/why-exosomes/page.tsx',
-    'app/sitemap.ts',
     'app/md-twin/[slug]/route.ts',
     'app/llms.txt/route.ts',
     'app/llms-full.txt/route.ts',

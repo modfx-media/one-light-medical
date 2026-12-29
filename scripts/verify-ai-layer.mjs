@@ -156,7 +156,8 @@ async function main() {
   else ok(`path traversal -> ${traversal.status || "rejected"}`);
 
   const robots = await (await request("/robots.txt")).text();
-  for (const agent of [
+  const agents = [
+    "*",
     "GPTBot",
     "OAI-SearchBot",
     "ChatGPT-User",
@@ -166,8 +167,20 @@ async function main() {
     "Google-Extended",
     "Applebot-Extended",
     "CCBot",
-  ]) {
-    if (!robots.includes(`User-agent: ${agent}`)) fail(`robots.txt missing ${agent}`);
+  ];
+  const groups = robots.split(/User-agent:\s*/i).slice(1);
+  for (const agent of agents) {
+    const group = groups.find((block) => block.split(/\r?\n/, 1)[0].trim() === agent);
+    if (!group) {
+      fail(`robots.txt missing ${agent}`);
+      continue;
+    }
+    if (!/Disallow:\s*\/admin\//i.test(group)) {
+      fail(`robots.txt ${agent} does not Disallow: /admin/`);
+    }
+  }
+  if (/Disallow:\s*\/api\//i.test(robots)) {
+    fail("robots.txt disallows /api/, which would block /api/media/file/ images");
   }
   if (/Disallow:\s*\/.*\.md/i.test(robots) || /Disallow:\s*\/llms/i.test(robots)) {
     fail("robots.txt disallows twins or llms files");
@@ -175,7 +188,7 @@ async function main() {
   if (!robots.includes("Sitemap: https://onelightmedical.com/sitemap.xml")) {
     fail("robots.txt missing sitemap line");
   } else {
-    ok("robots.txt allows the listed AI crawlers");
+    ok("robots.txt allows the listed AI crawlers and disallows /admin/");
   }
 
   const paperwork = await (await request("/patient-paperwork.md")).text();

@@ -54,6 +54,13 @@ export default function Page() {
         records to your first appointment when you have them.
       </p>
 
+      <h2>SMS Terms</h2>
+      <p>
+        By opting in, you agree to receive text messages from One Light Medical about
+        appointments, inquiries, and care updates. Message frequency varies. Msg &amp; data rates
+        may apply. Reply STOP to opt out or HELP for help.
+      </p>
+
       <h2>Using the website</h2>
       <p>
         Use this site lawfully and do not try to disrupt it, scrape it in a way that burdens the

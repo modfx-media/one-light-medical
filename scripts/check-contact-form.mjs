@@ -24,7 +24,7 @@ const RESERVED = 905;
    centres them in whatever box it is given. Mirrors --form-w in globals.css. */
 const CAP = 800;
 const VENDOR = {
-  form: "https://api.leadconnectorhq.com/widget/form/igzUET4yZBVHhMnCB1wJ",
+  form: "https://api.leadconnectorhq.com/widget/form/y41XBPj8vlf4Xs9qwHgc",
   script: "https://link.msgsndr.com/js/form_embed.js",
 };
 
@@ -76,7 +76,7 @@ for (const width of WIDTHS) {
   }
 
   if (!state.script) fail("form_embed.js tag not in the document");
-  if (!state.src?.includes("igzUET4yZBVHhMnCB1wJ")) fail(`unexpected iframe src: ${state.src}`);
+  if (!state.src?.includes("y41XBPj8vlf4Xs9qwHgc")) fail(`unexpected iframe src: ${state.src}`);
 
   if (state.height <= RESERVED) {
     fail(`height still ${state.height}px -- the embed never reported, form will scroll internally`);

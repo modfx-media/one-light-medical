@@ -55,5 +55,5 @@ test('an editor canonical is kept and a harvested fallback canonical is kept', (
 test('cmsMetadata always applies the default self canonical', () => {
   const source = readFileSync(join(root, 'lib/cms/metadata.ts'), 'utf8')
   assert.match(source, /withSelfCanonical\(path, fallback\)/)
-  assert.match(source, /return withSelfCanonical\(path, withImage\)/)
+  assert.match(source, /withMarkdownAlternate\(path, withSelfCanonical\(path, withImage\)\)/)
 })

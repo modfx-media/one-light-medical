@@ -6,6 +6,23 @@ const nextConfig: NextConfig = {
   // non-slash form, so this preserves the exact indexed URLs after cutover.
   trailingSlash: true,
   skipTrailingSlashRedirect: true,
+  async rewrites() {
+    // Markdown twins live at /index.md and /<slug>.md. beforeFiles runs before
+    // the dynamic [slug] HTML route, so about-us.md cannot be swallowed as a post.
+    return {
+      beforeFiles: [
+        { source: '/index.md', destination: '/md-twin/index' },
+        { source: '/:slug.md', destination: '/md-twin/:slug' },
+        { source: '/:slug/.md', destination: '/md-twin-invalid' },
+        { source: '/:slug.md/', destination: '/md-twin-invalid' },
+        { source: '/index.md/', destination: '/md-twin-invalid' },
+        { source: '/.md', destination: '/md-twin-invalid' },
+        { source: '/:a/:b.md', destination: '/md-twin-invalid' },
+        { source: '/llms.txt/', destination: '/md-twin-invalid' },
+        { source: '/llms-full.txt/', destination: '/md-twin-invalid' },
+      ],
+    }
+  },
   async redirects() {
     // Red light therapy was folded into the weight-loss service page.
     // The old address still receives visits, so send them there permanently.

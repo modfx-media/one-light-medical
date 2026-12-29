@@ -4,6 +4,7 @@ import { blogCoverOrFallback } from '@/lib/blog-covers'
 import { metadataTitleText, mergeCmsMetadata, withSelfCanonical } from '@/lib/cms/merge-metadata'
 import { toPublicPath } from '@/lib/cms/path'
 import { queryRoutedContentByPath, type RoutedContent } from '@/lib/cms/query'
+import { withMarkdownAlternate } from '@/lib/ai-layer/metadata'
 import { SITE_URL } from '@/lib/site'
 
 type SocialImage = {
@@ -110,9 +111,9 @@ export function withPageMetaImage(routed: RoutedContent, metadata: Metadata): Me
 
 export async function cmsMetadata(path: string, fallback: Metadata): Promise<Metadata> {
   const routed = await queryRoutedContentByPath(path)
-  if (!routed) return withSelfCanonical(path, fallback)
+  if (!routed) return withMarkdownAlternate(path, withSelfCanonical(path, fallback))
   const merged = mergeCmsMetadata(fallback, routed.doc)
   const withImage =
     routed.collection === 'posts' ? withPostCover(routed, merged) : withPageMetaImage(routed, merged)
-  return withSelfCanonical(path, withImage)
+  return withMarkdownAlternate(path, withSelfCanonical(path, withImage))
 }

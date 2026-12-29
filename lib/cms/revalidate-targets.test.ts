@@ -9,17 +9,53 @@ import { pathsForGlobal, pathsForPage, pathsForPost } from './revalidate-targets
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
 test('page revalidation covers the path, the previous path, and home', () => {
-  assert.deepEqual(pathsForPage({ path: '/about-us', slug: 'about-us' }), ['/about-us', '/about-us/'])
+  assert.deepEqual(pathsForPage({ path: '/about-us', slug: 'about-us' }), [
+    '/about-us',
+    '/about-us/',
+    '/md-twin/about-us',
+    '/about-us.md',
+    '/llms.txt',
+    '/llms-full.txt',
+  ])
   assert.deepEqual(
     pathsForPage({ path: '/contact', slug: 'contact' }, { path: '/contact-us', slug: 'contact' }),
-    ['/contact', '/contact/', '/contact-us', '/contact-us/'],
+    [
+      '/contact',
+      '/contact/',
+      '/contact-us',
+      '/contact-us/',
+      '/md-twin/contact',
+      '/contact.md',
+      '/md-twin/contact-us',
+      '/contact-us.md',
+      '/llms.txt',
+      '/llms-full.txt',
+    ],
   )
-  assert.deepEqual(pathsForPage({ path: '/', slug: 'home' }), ['/'])
-  assert.deepEqual(pathsForPage({ slug: 'home' }), ['/'])
+  assert.deepEqual(pathsForPage({ path: '/', slug: 'home' }), [
+    '/',
+    '/md-twin/index',
+    '/index.md',
+    '/llms.txt',
+    '/llms-full.txt',
+  ])
+  assert.deepEqual(pathsForPage({ slug: 'home' }), [
+    '/',
+    '/md-twin/index',
+    '/index.md',
+    '/llms.txt',
+    '/llms-full.txt',
+  ])
   assert.deepEqual(pathsForPage({ path: '/about-us' }, { path: '/', slug: 'home' }), [
     '/about-us',
     '/about-us/',
     '/',
+    '/md-twin/about-us',
+    '/about-us.md',
+    '/md-twin/index',
+    '/index.md',
+    '/llms.txt',
+    '/llms-full.txt',
   ])
 })
 
@@ -27,14 +63,20 @@ test('post revalidation includes the listing and the sitemap', () => {
   assert.deepEqual(pathsForPost({ path: '/knee-pain-notes', slug: 'knee-pain-notes' }), [
     '/knee-pain-notes',
     '/knee-pain-notes/',
+    '/md-twin/knee-pain-notes',
+    '/knee-pain-notes.md',
+    '/llms.txt',
+    '/llms-full.txt',
     '/blog',
     '/blog/',
+    '/md-twin/blog',
+    '/blog.md',
     '/sitemap.xml',
   ])
 })
 
 test('globals revalidate the root layout path', () => {
-  assert.deepEqual(pathsForGlobal(), ['/'])
+  assert.deepEqual(pathsForGlobal(), ['/', '/llms.txt', '/llms-full.txt'])
 })
 
 test('pages, posts, and globals register revalidation hooks', () => {
@@ -77,6 +119,9 @@ test('routes that read CMS content revalidate every 300 seconds', () => {
     'app/(site)/whartons-jelly/page.tsx',
     'app/(site)/why-exosomes/page.tsx',
     'app/sitemap.ts',
+    'app/md-twin/[slug]/route.ts',
+    'app/llms.txt/route.ts',
+    'app/llms-full.txt/route.ts',
   ]
 
   for (const file of files) {

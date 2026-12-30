@@ -4,6 +4,7 @@ import { RenderRoutedContent } from '@/components/cms/render-routed-content'
 import { JsonLd } from '@/components/json-ld'
 import { childrenAreDesigned, selectRoutedBody } from '@/lib/cms/designed-page'
 import { queryRoutedContentByPath, type RoutedContent } from '@/lib/cms/query'
+import { fallbackWithoutCaching } from '@/lib/cms/safe'
 import { getPageSchema, schemaSourceFromRouted } from '@/lib/schema'
 
 /**
@@ -13,11 +14,21 @@ import { getPageSchema, schemaSourceFromRouted } from '@/lib/schema'
 export async function CMSRoute({
   path,
   children,
+  strict = false,
 }: {
   path: string
   children: ReactNode
+  /** CMS-only routes rethrow read errors so a database blip cannot cache a 404. */
+  strict?: boolean
 }) {
-  const routed = await queryRoutedContentByPath(path)
+  let routed: RoutedContent | null
+  try {
+    routed = await queryRoutedContentByPath(path)
+  } catch (error) {
+    if (strict) throw error
+    await fallbackWithoutCaching(null)
+    return <>{children}</>
+  }
 
   // Designed pages always render `children`. A published doc contributes
   // title, description, and canonical through generateMetadata. Posts with

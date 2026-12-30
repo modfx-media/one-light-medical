@@ -7,7 +7,7 @@ import { blogTopic, formatBlogDate } from "@/lib/blog";
 import { blogCoverOrFallback } from "@/lib/blog-covers";
 import { publicFindArgs, visibleToPublic } from "@/lib/cms/published";
 import { loadPublicPosts, publicPostFallbackEnabled, type PublicPostDoc } from "@/lib/cms/public-posts";
-import { withCMS } from "@/lib/cms/safe";
+import { fallbackWithoutCaching, withCMS } from "@/lib/cms/safe";
 import type { RouteMapEntry } from "@/lib/route-map";
 
 const strip = (p: string) => p.replace(/^\/+|\/+$/g, "");
@@ -84,9 +84,11 @@ async function loadCmsCards(): Promise<CmsCard[]> {
     if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL && publicPostFallbackEnabled()) {
       return (await loadPublicPosts()).map(cardFromPost).filter((card): card is CmsCard => Boolean(card));
     }
-    return withCMS(() => cachedCmsCards(), []);
+    return await withCMS(() => cachedCmsCards());
   } catch {
-    return [];
+    // Static blog cards are the designed fallback. Do not store that partial
+    // list in the ISR cache when the CMS read failed.
+    return fallbackWithoutCaching([]);
   }
 }
 

@@ -146,7 +146,7 @@ export async function queryRoutedContentByPath(path: string): Promise<RoutedCont
     }
     return { collection: 'posts', doc }
   }
-  return withCMS(() => cachedPublishedRoutedByPath(path), null)
+  return withCMS(() => cachedPublishedRoutedByPath(path))
 }
 
 /**
@@ -165,7 +165,7 @@ export async function queryDraftRoutedContentByPath(path: string): Promise<Route
     if (post) return { collection: 'posts' as const, doc: post }
 
     return null
-  }, null)
+  })
 }
 
 async function findPublishedSitemapDocs(): Promise<RoutedContent[]> {
@@ -210,5 +210,5 @@ export async function queryPublishedSitemapDocs(): Promise<RoutedContent[]> {
     if (!publicPostFallbackEnabled()) return []
     return queryPublicSitemapDocs()
   }
-  return withCMS(() => cachedPublishedSitemapDocs(), [])
+  return withCMS(() => cachedPublishedSitemapDocs())
 }

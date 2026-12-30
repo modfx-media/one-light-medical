@@ -45,7 +45,7 @@ export function loadPublicPosts(): Promise<PublicPostDoc[]> {
     pending = fetchPublicPosts().catch((error: unknown) => {
       pending = null;
       console.error("[cms] public post fallback failed", error);
-      return [];
+      throw error;
     });
   }
   return pending;
@@ -57,10 +57,14 @@ async function fetchPublicPosts(): Promise<PublicPostDoc[]> {
     signal: AbortSignal.timeout(8000),
     next: { revalidate: 3600, tags: ["cms"] },
   });
-  if (!response.ok) return [];
+  if (!response.ok) {
+    throw new Error(`public posts request failed: ${response.status}`);
+  }
   const data = (await response.json()) as { docs?: PublicPostDoc[] };
-  const docs = Array.isArray(data.docs) ? data.docs : [];
-  return docs.filter((doc): doc is PublicPostDoc => Boolean(visibleToPublic(doc, false)));
+  if (!Array.isArray(data.docs)) {
+    throw new Error("public posts response missing docs");
+  }
+  return data.docs.filter((doc): doc is PublicPostDoc => Boolean(visibleToPublic(doc, false)));
 }
 
 function findPublicDocByPath<T extends PublicPostDoc>(docs: T[], path: string): T | null {
@@ -88,7 +92,7 @@ export function loadPublicPages(): Promise<PublicPageDoc[]> {
     pendingPages = fetchPublicPages().catch((error: unknown) => {
       pendingPages = null;
       console.error("[cms] public page fallback failed", error);
-      return [];
+      throw error;
     });
   }
   return pendingPages;
@@ -106,8 +110,12 @@ async function fetchPublicPages(): Promise<PublicPageDoc[]> {
     signal: AbortSignal.timeout(8000),
     next: { revalidate: 3600, tags: ["cms"] },
   });
-  if (!response.ok) return [];
+  if (!response.ok) {
+    throw new Error(`public pages request failed: ${response.status}`);
+  }
   const data = (await response.json()) as { docs?: PublicPageDoc[] };
-  const docs = Array.isArray(data.docs) ? data.docs : [];
-  return docs.filter((doc): doc is PublicPageDoc => Boolean(visibleToPublic(doc, false)));
+  if (!Array.isArray(data.docs)) {
+    throw new Error("public pages response missing docs");
+  }
+  return data.docs.filter((doc): doc is PublicPageDoc => Boolean(visibleToPublic(doc, false)));
 }

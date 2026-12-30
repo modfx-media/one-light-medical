@@ -28,7 +28,12 @@ export async function generateMetadata({ params }: { params: DraftParams }): Pro
   const cmsPath = cmsPathFrom((await params).path)
   const hidden: Metadata = { robots: { index: false, follow: false } }
   if (!(await draftMode()).isEnabled) return hidden
-  const routed = await queryDraftRoutedContentByPath(cmsPath)
+  let routed = null
+  try {
+    routed = await queryDraftRoutedContentByPath(cmsPath)
+  } catch {
+    return hidden
+  }
   if (!routed) return hidden
   return {
     ...metadataFromRouted(cmsPath, draftMetadataFallback(cmsPath), routed),
@@ -39,7 +44,14 @@ export async function generateMetadata({ params }: { params: DraftParams }): Pro
 export default async function DraftPage({ params }: { params: DraftParams }) {
   const cmsPath = cmsPathFrom((await params).path)
   const draft = await draftMode()
-  const routed = draft.isEnabled ? await queryDraftRoutedContentByPath(cmsPath) : null
+  let routed = null
+  if (draft.isEnabled) {
+    try {
+      routed = await queryDraftRoutedContentByPath(cmsPath)
+    } catch {
+      routed = null
+    }
+  }
 
   if (!routed) redirect(`${toPublicPath(cmsPath)}?cms_draft=off`)
 

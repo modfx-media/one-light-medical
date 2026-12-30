@@ -41,7 +41,7 @@ export default async function BlogPostPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
   if (!postSlugs().includes(slug)) {
     return (
-      <CMSRoute path={`/${slug}`}>
+      <CMSRoute path={`/${slug}`} strict>
         <MissingPost />
       </CMSRoute>
     );

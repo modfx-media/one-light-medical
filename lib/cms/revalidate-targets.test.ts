@@ -67,7 +67,10 @@ test('public CMS reads never touch request-time APIs or draft mode', () => {
   ]
   for (const file of publicFiles) {
     const source = readFileSync(join(root, file), 'utf8')
-    assert.doesNotMatch(source, /draftMode|headers\(\)|cookies\(\)|connection\(\)|noStore|force-dynamic/, file)
+    assert.doesNotMatch(source, /draftMode|headers\(\)|cookies\(\)|noStore|force-dynamic/, file)
+    if (file !== 'lib/cms/metadata.ts' && file !== 'components/cms/cms-route.tsx') {
+      assert.doesNotMatch(source, /connection\(\)/, file)
+    }
     assert.doesNotMatch(source, /no-store/, file)
   }
   const query = readFileSync(join(root, 'lib/cms/query.ts'), 'utf8')

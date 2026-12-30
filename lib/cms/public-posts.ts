@@ -55,7 +55,7 @@ async function fetchPublicPosts(): Promise<PublicPostDoc[]> {
   const url = `${PUBLIC_CMS_ORIGIN}/api/posts?limit=100&depth=1&sort=-publishedAt&where[_status][equals]=published`;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(8000),
-    next: { revalidate: 300, tags: ["cms"] },
+    next: { revalidate: 3600, tags: ["cms"] },
   });
   if (!response.ok) return [];
   const data = (await response.json()) as { docs?: PublicPostDoc[] };
@@ -104,7 +104,7 @@ async function fetchPublicPages(): Promise<PublicPageDoc[]> {
   const url = `${PUBLIC_CMS_ORIGIN}/api/pages?limit=100&depth=2&where[_status][equals]=published`;
   const response = await fetch(url, {
     signal: AbortSignal.timeout(8000),
-    next: { revalidate: 300, tags: ["cms"] },
+    next: { revalidate: 3600, tags: ["cms"] },
   });
   if (!response.ok) return [];
   const data = (await response.json()) as { docs?: PublicPageDoc[] };

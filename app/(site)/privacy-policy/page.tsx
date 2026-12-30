@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <CMSRoute path="/privacy-policy">
     <JsonLd graphs={getPageSchema("/privacy-policy/")} />
-    <LegalPage kicker="Legal" title="Privacy Policy" updated="September 4, 2026">
+    <LegalPage kicker="Legal" title="Privacy Policy" updated="December 30, 2026">
       <p>
         This page explains how {BUSINESS.name} handles information you share with the clinic
         through this website. Care is provided in person at our Amarillo clinic. We do not
@@ -71,9 +71,21 @@ export default function Page() {
 
       <h2>SMS / Text Messaging</h2>
       <p>
+        You can opt in to receive text messages from One Light Medical by checking the SMS consent
+        box on our website contact form. You can opt out at any time by replying STOP, or reply HELP
+        for help.
+      </p>
+      <p>
         No mobile information will be shared with third parties or affiliates for marketing or
         promotional purposes. Text messaging opt-in data and consent will not be shared with any
         third parties.
+      </p>
+
+      <h2>Cookies &amp; Tracking</h2>
+      <p>
+        Our website uses cookies and similar technologies to keep the site working, understand how
+        visitors use our pages, and measure advertising. You can control cookies through your
+        browser settings.
       </p>
 
       <h2>How long we keep it</h2>

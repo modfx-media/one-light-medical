@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <CMSRoute path="/terms-and-conditions">
     <JsonLd graphs={getPageSchema("/terms-and-conditions/")} />
-    <LegalPage kicker="Legal" title="Terms & Conditions" updated="September 4, 2026">
+    <LegalPage kicker="Legal" title="Terms & Conditions" updated="December 30, 2026">
       <p>
         These terms cover use of the {BUSINESS.name} website. Visiting the site or sending an
         inquiry does not create a treatment relationship. Care begins only after the clinic
@@ -59,6 +59,10 @@ export default function Page() {
         By opting in, you agree to receive text messages from One Light Medical about
         appointments, inquiries, and care updates. Message frequency varies. Msg &amp; data rates
         may apply. Reply STOP to opt out or HELP for help.
+      </p>
+      <p>
+        Carriers are not liable for delayed or undelivered messages. You must be 18 or older to opt
+        in to text messages.
       </p>
 
       <h2>Using the website</h2>

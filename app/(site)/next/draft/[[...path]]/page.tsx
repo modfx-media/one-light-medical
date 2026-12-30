@@ -1,23 +1,24 @@
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 import { CmsRoutedBody } from '@/components/cms/cms-route'
+import { draftFallback, draftMetadataFallback } from '@/components/cms/draft-fallback'
 import { LivePreviewListener } from '@/components/cms/live-preview-listener'
-import { pageHasRealContent } from '@/lib/cms/designed-page'
+import { childrenAreDesigned, selectRoutedBody } from '@/lib/cms/designed-page'
+import { metadataFromRouted } from '@/lib/cms/metadata'
 import { normalizeCmsPath, toPublicPath } from '@/lib/cms/path'
-import { mergeCmsMetadata } from '@/lib/cms/merge-metadata'
 import { queryDraftRoutedContentByPath } from '@/lib/cms/query'
+
+export const dynamic = 'force-dynamic'
 
 type DraftParams = Promise<{ path?: string[] }>
 
 /**
  * Reached only through the proxy rewrite when the draft-mode cookie is set.
- * Pages render their designed component on the public route, which ignores the
- * CMS body, so a draft page shows the same markup as the published one. Only
- * posts render the draft body here. Everything else, including a missing draft,
- * redirects to the public URL with `cms_draft=off` so the proxy serves the
- * cached page.
+ * Public pages never call draftMode(). This route checks it, renders the draft
+ * with the same designed-or-generic choice as the public page, and redirects to
+ * `<path>?cms_draft=off` when draft mode is off or no draft document exists.
  */
 function cmsPathFrom(segments: string[] | undefined): string {
   return normalizeCmsPath(`/${(segments ?? []).join('/')}`)
@@ -25,9 +26,14 @@ function cmsPathFrom(segments: string[] | undefined): string {
 
 export async function generateMetadata({ params }: { params: DraftParams }): Promise<Metadata> {
   const cmsPath = cmsPathFrom((await params).path)
-  const fallback: Metadata = { robots: { index: false, follow: false } }
+  const hidden: Metadata = { robots: { index: false, follow: false } }
+  if (!(await draftMode()).isEnabled) return hidden
   const routed = await queryDraftRoutedContentByPath(cmsPath)
-  return routed ? mergeCmsMetadata(fallback, routed.doc) : fallback
+  if (!routed) return hidden
+  return {
+    ...metadataFromRouted(cmsPath, draftMetadataFallback(cmsPath), routed),
+    robots: { index: false, follow: false },
+  }
 }
 
 export default async function DraftPage({ params }: { params: DraftParams }) {
@@ -35,14 +41,24 @@ export default async function DraftPage({ params }: { params: DraftParams }) {
   const draft = await draftMode()
   const routed = draft.isEnabled ? await queryDraftRoutedContentByPath(cmsPath) : null
 
-  if (!routed || routed.collection !== 'posts' || !pageHasRealContent(routed.doc)) {
-    redirect(`${toPublicPath(cmsPath)}?cms_draft=off`)
-  }
+  if (!routed) redirect(`${toPublicPath(cmsPath)}?cms_draft=off`)
+
+  const fallback = draftFallback(cmsPath)
+  const body = selectRoutedBody({
+    hasDesignedPage: childrenAreDesigned(fallback),
+    routed,
+  })
+
+  if (body === 'none') notFound()
 
   return (
     <>
       <LivePreviewListener />
-      <CmsRoutedBody path={cmsPath} routed={routed} fallback={null} />
+      {body === 'generic' ? (
+        <CmsRoutedBody path={cmsPath} routed={routed} fallback={fallback} />
+      ) : (
+        fallback
+      )}
     </>
   )
 }

@@ -99,6 +99,11 @@ test('draft mode is only read by the draft and preview routes', () => {
   assert.doesNotMatch(proxy, draftMode)
   assert.match(proxy, /__prerender_bypass/)
   assert.match(proxy, /cms_draft/)
+
+  const draftPage = readFileSync(join(root, 'app/(site)/next/draft/[[...path]]/page.tsx'), 'utf8')
+  assert.match(draftPage, /queryDraftRoutedContentByPath/)
+  assert.match(draftPage, /cms_draft=off/)
+  assert.doesNotMatch(draftPage, /collection !== 'posts'/)
 })
 
 test('routes that read CMS content revalidate every 3600 seconds', () => {

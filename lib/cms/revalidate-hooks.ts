@@ -25,7 +25,7 @@ function report(error: unknown) {
  * they only drop the CMS tags.
  */
 function contentHooks(
-  collection: CmsCollection,
+  _collection: CmsCollection,
   run: (doc: unknown, previous?: unknown) => Promise<void>,
 ): CollectionHooks {
   const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, context }) => {

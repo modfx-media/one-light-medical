@@ -108,11 +108,19 @@ export function withPageMetaImage(routed: RoutedContent, metadata: Metadata): Me
   })
 }
 
-export async function cmsMetadata(path: string, fallback: Metadata): Promise<Metadata> {
-  const routed = await queryRoutedContentByPath(path)
+export function metadataFromRouted(
+  path: string,
+  fallback: Metadata,
+  routed: RoutedContent | null,
+): Metadata {
   if (!routed) return withSelfCanonical(path, fallback)
   const merged = mergeCmsMetadata(fallback, routed.doc)
   const withImage =
     routed.collection === 'posts' ? withPostCover(routed, merged) : withPageMetaImage(routed, merged)
   return withSelfCanonical(path, withImage)
+}
+
+export async function cmsMetadata(path: string, fallback: Metadata): Promise<Metadata> {
+  const routed = await queryRoutedContentByPath(path)
+  return metadataFromRouted(path, fallback, routed)
 }

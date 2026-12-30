@@ -69,6 +69,13 @@ export default function Page() {
         advertising networks.
       </p>
 
+      <h2>SMS / Text Messaging</h2>
+      <p>
+        No mobile information will be shared with third parties or affiliates for marketing or
+        promotional purposes. Text messaging opt-in data and consent will not be shared with any
+        third parties.
+      </p>
+
       <h2>How long we keep it</h2>
       <p>
         Inquiry messages are kept long enough to respond and, when needed, to open a chart for a

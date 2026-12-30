@@ -39,9 +39,12 @@ export type PublicPostDoc = {
 };
 
 let pending: Promise<PublicPostDoc[]> | null = null;
+let pendingAt = 0;
+const PUBLIC_FALLBACK_TTL_MS = 900_000;
 
 export function loadPublicPosts(): Promise<PublicPostDoc[]> {
-  if (!pending) {
+  if (!pending || Date.now() - pendingAt > PUBLIC_FALLBACK_TTL_MS) {
+    pendingAt = Date.now();
     pending = fetchPublicPosts().catch((error: unknown) => {
       pending = null;
       console.error("[cms] public post fallback failed", error);
@@ -81,10 +84,12 @@ export async function findPublicPost(path: string): Promise<PublicPostDoc | null
 export type PublicPageDoc = PublicPostDoc;
 
 let pendingPages: Promise<PublicPageDoc[]> | null = null;
+let pendingPagesAt = 0;
 
 /** Published pages from the public read API, used when this process has no database. */
 export function loadPublicPages(): Promise<PublicPageDoc[]> {
-  if (!pendingPages) {
+  if (!pendingPages || Date.now() - pendingPagesAt > PUBLIC_FALLBACK_TTL_MS) {
+    pendingPagesAt = Date.now();
     pendingPages = fetchPublicPages().catch((error: unknown) => {
       pendingPages = null;
       console.error("[cms] public page fallback failed", error);

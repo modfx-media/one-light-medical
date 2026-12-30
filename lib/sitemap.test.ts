@@ -67,6 +67,14 @@ test("canonical URLs are deduplicated across slash variants", () => {
   assert.equal(about[0]?.lastModified?.toISOString(), "2026-12-22T05:00:00.000Z");
 });
 
+test("sitemap lists HTML URLs only, never markdown twins or llms files", () => {
+  const entries = buildSitemapEntries(routeMap, [{ path: "/body-composition-analysis" }]);
+  for (const entry of entries) {
+    assert.equal(entry.url.includes(".md"), false, entry.url);
+    assert.equal(entry.url.includes("llms"), false, entry.url);
+  }
+});
+
 test("redirected paths stay out of the sitemap", () => {
   const entries = buildSitemapEntries(routeMap, [{ path: "/red-light-therapy" }]);
   assert.equal(

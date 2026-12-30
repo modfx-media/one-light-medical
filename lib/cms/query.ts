@@ -1,5 +1,8 @@
+import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import { getPayload } from 'payload'
+
+import { SITEMAP_DATA_REVALIDATE_SECONDS } from '@/lib/cms/sitemap-cache'
 
 import { queryPathsFor } from '@/lib/cms/path'
 import { publicFindArgs, visibleToPublic } from '@/lib/cms/published'
@@ -130,7 +133,7 @@ async function queryPublicSitemapDocs(): Promise<RoutedContent[]> {
   ]
 }
 
-export async function queryPublishedSitemapDocs(): Promise<RoutedContent[]> {
+async function queryPublishedSitemapDocsUncached(): Promise<RoutedContent[]> {
   if (!cmsReady()) {
     if (!publicPostFallbackEnabled()) return []
     return queryPublicSitemapDocs()
@@ -166,4 +169,17 @@ export async function queryPublishedSitemapDocs(): Promise<RoutedContent[]> {
       }),
     ]
   }, [])
+}
+
+/**
+ * Sitemap and twin allowlist share this published set. Cache it for 15 minutes
+ * so a scheduled post whose publishedAt has passed appears even when no
+ * afterChange hook ran. Payload publishes still bust the `cms` tag immediately.
+ */
+export async function queryPublishedSitemapDocs(): Promise<RoutedContent[]> {
+  if (!process.env.NEXT_RUNTIME) return queryPublishedSitemapDocsUncached()
+  return unstable_cache(queryPublishedSitemapDocsUncached, ['published-sitemap-docs'], {
+    revalidate: SITEMAP_DATA_REVALIDATE_SECONDS,
+    tags: ['cms'],
+  })()
 }

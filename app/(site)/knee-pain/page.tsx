@@ -6,7 +6,7 @@ import { ServicePage } from "@/components/service-page";
 import { SERVICES } from "@/content/services";
 import { cmsMetadata } from "@/lib/cms/metadata";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/knee-pain", legacyMetadata("knee-pain"));

@@ -8,7 +8,7 @@ import { legacyMetadata } from "@/components/legacy-page";
 import { cmsMetadata } from "@/lib/cms/metadata";
 import { getPostEntries, slugForPath } from "@/lib/route-map";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /**
  * All blog posts, which the legacy site serves at the flat root rather than

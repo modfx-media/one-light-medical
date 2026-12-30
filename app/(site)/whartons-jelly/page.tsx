@@ -6,7 +6,7 @@ import { SERVICES } from "@/content/services";
 import { cmsMetadata } from "@/lib/cms/metadata";
 import { buildMetadata } from "@/lib/metadata";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   return cmsMetadata("/whartons-jelly", buildMetadata("/whartons-jelly/"));

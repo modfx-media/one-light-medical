@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { mediaRevalidateHooks } from '@/lib/cms/revalidate-hooks'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   access: {
@@ -11,5 +13,6 @@ export const Media: CollectionConfig = {
       type: 'text',
     },
   ],
+  hooks: mediaRevalidateHooks,
   upload: true,
 }

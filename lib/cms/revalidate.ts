@@ -2,8 +2,10 @@ import { pathsForGlobal, pathsForPage, pathsForPost } from '@/lib/cms/revalidate
 
 type CacheModule = {
   revalidatePath: (path: string, type?: 'layout' | 'page') => void
-  revalidateTag: (tag: string, profile?: string) => void
+  revalidateTag: (tag: string, profile: string) => void
 }
+
+export type CmsCollection = 'pages' | 'posts' | 'media' | 'faqs'
 
 /**
  * Payload hooks also run from the import CLI, where Next has no static
@@ -11,7 +13,7 @@ type CacheModule = {
  */
 export async function revalidateCmsCache(
   paths: readonly string[],
-  options?: { layout?: boolean },
+  options?: { layout?: boolean; collection?: CmsCollection },
 ): Promise<void> {
   if (!process.env.NEXT_RUNTIME) return
 
@@ -30,17 +32,24 @@ export async function revalidateCmsCache(
     } catch (error) {
       console.error('[cms] revalidateTag skipped', error instanceof Error ? error.name : 'error')
     }
+    if (options?.collection) {
+      try {
+        revalidateTag(`cms:${options.collection}`, 'max')
+      } catch (error) {
+        console.error('[cms] revalidateTag skipped', error instanceof Error ? error.name : 'error')
+      }
+    }
   } catch (error) {
     console.error('[cms] revalidate skipped', error instanceof Error ? error.name : 'error')
   }
 }
 
 export async function revalidatePageDoc(doc: unknown, previous?: unknown): Promise<void> {
-  await revalidateCmsCache(pathsForPage(doc, previous))
+  await revalidateCmsCache(pathsForPage(doc, previous), { collection: 'pages' })
 }
 
 export async function revalidatePostDoc(doc: unknown, previous?: unknown): Promise<void> {
-  await revalidateCmsCache(pathsForPost(doc, previous))
+  await revalidateCmsCache(pathsForPost(doc, previous), { collection: 'posts' })
 }
 
 export async function revalidateGlobals(): Promise<void> {

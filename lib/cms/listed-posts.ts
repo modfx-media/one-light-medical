@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
@@ -6,7 +7,7 @@ import { blogTopic, formatBlogDate } from "@/lib/blog";
 import { blogCoverOrFallback } from "@/lib/blog-covers";
 import { publicFindArgs, visibleToPublic } from "@/lib/cms/published";
 import { loadPublicPosts, publicPostFallbackEnabled, type PublicPostDoc } from "@/lib/cms/public-posts";
-import { withCMS } from "@/lib/cms/safe";
+import { fallbackWithoutCaching, withCMS } from "@/lib/cms/safe";
 import type { RouteMapEntry } from "@/lib/route-map";
 
 const strip = (p: string) => p.replace(/^\/+|\/+$/g, "");
@@ -50,6 +51,26 @@ function toPublicCard(card: CmsCard): BlogCard {
   };
 }
 
+const cachedCmsCards = unstable_cache(
+  async (): Promise<CmsCard[]> => {
+    const payload = await getPayload({ config });
+    const res = await payload.find({
+      collection: "posts",
+      depth: 1,
+      limit: 200,
+      sort: "-publishedAt",
+      ...publicFindArgs(false),
+    });
+    return res.docs
+      .map((doc) => visibleToPublic(doc as unknown as CmsPostFields, false))
+      .filter((doc): doc is CmsPostFields => Boolean(doc))
+      .map((doc) => cardFromPost(doc))
+      .filter((card): card is CmsCard => Boolean(card));
+  },
+  ["cms-blog-cards"],
+  { tags: ["cms", "cms:posts"], revalidate: 3600 },
+);
+
 /**
  * Published posts from Payload (future-dated ones stay hidden by the
  * scheduled-publish guard). Card image = the editor's SEO image. Known-bad
@@ -63,23 +84,11 @@ async function loadCmsCards(): Promise<CmsCard[]> {
     if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL && publicPostFallbackEnabled()) {
       return (await loadPublicPosts()).map(cardFromPost).filter((card): card is CmsCard => Boolean(card));
     }
-    return withCMS(async () => {
-      const payload = await getPayload({ config });
-      const res = await payload.find({
-        collection: "posts",
-        depth: 1,
-        limit: 200,
-        sort: "-publishedAt",
-        ...publicFindArgs(false),
-      });
-      return res.docs
-        .map((doc) => visibleToPublic(doc as unknown as CmsPostFields, false))
-        .filter((doc): doc is CmsPostFields => Boolean(doc))
-        .map((doc) => cardFromPost(doc))
-        .filter((card): card is CmsCard => Boolean(card));
-    }, []);
+    return await withCMS(() => cachedCmsCards());
   } catch {
-    return [];
+    // Static blog cards are the designed fallback. Do not store that partial
+    // list in the ISR cache when the CMS read failed.
+    return fallbackWithoutCaching([]);
   }
 }
 

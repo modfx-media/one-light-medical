@@ -5,7 +5,7 @@ import { PaperworkPage } from "@/components/paperwork-page";
 import { legacyMetadata } from "@/components/legacy-page";
 import { cmsMetadata } from "@/lib/cms/metadata";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const SLUG = "patient-paperwork";
 

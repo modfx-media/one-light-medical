@@ -4,6 +4,7 @@ import { blogCoverOrFallback } from '@/lib/blog-covers'
 import { metadataTitleText, mergeCmsMetadata, withSelfCanonical } from '@/lib/cms/merge-metadata'
 import { toPublicPath } from '@/lib/cms/path'
 import { queryRoutedContentByPath, type RoutedContent } from '@/lib/cms/query'
+import { fallbackWithoutCaching } from '@/lib/cms/safe'
 import { SITE_URL } from '@/lib/site'
 
 type SocialImage = {
@@ -108,11 +109,27 @@ export function withPageMetaImage(routed: RoutedContent, metadata: Metadata): Me
   })
 }
 
-export async function cmsMetadata(path: string, fallback: Metadata): Promise<Metadata> {
-  const routed = await queryRoutedContentByPath(path)
+export function metadataFromRouted(
+  path: string,
+  fallback: Metadata,
+  routed: RoutedContent | null,
+): Metadata {
   if (!routed) return withSelfCanonical(path, fallback)
   const merged = mergeCmsMetadata(fallback, routed.doc)
   const withImage =
     routed.collection === 'posts' ? withPostCover(routed, merged) : withPageMetaImage(routed, merged)
   return withSelfCanonical(path, withImage)
+}
+
+export async function cmsMetadata(path: string, fallback: Metadata): Promise<Metadata> {
+  try {
+    const routed = await queryRoutedContentByPath(path)
+    return metadataFromRouted(path, fallback, routed)
+  } catch (error) {
+    // Unknown CMS-only paths pass an empty fallback. A failed read must not
+    // become cached metadata, and the page itself decides whether to 404.
+    if (!fallback.title && !fallback.description) throw error
+    await fallbackWithoutCaching(null)
+    return metadataFromRouted(path, fallback, null)
+  }
 }

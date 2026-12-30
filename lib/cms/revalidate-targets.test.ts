@@ -50,7 +50,66 @@ test('pages, posts, and globals register revalidation hooks', () => {
   assert.equal(globals.match(/hooks: globalRevalidateHooks/g)?.length, 3)
 })
 
-test('routes that read CMS content revalidate every 300 seconds', () => {
+test('media and faqs register revalidation hooks', () => {
+  const media = readFileSync(join(root, 'collections/Media.ts'), 'utf8')
+  const faqs = readFileSync(join(root, 'collections/Faqs.ts'), 'utf8')
+  assert.match(media, /hooks: mediaRevalidateHooks/)
+  assert.match(faqs, /hooks: faqRevalidateHooks/)
+})
+
+test('public CMS reads never touch request-time APIs or draft mode', () => {
+  const publicFiles = [
+    'lib/cms/query.ts',
+    'lib/cms/listed-posts.ts',
+    'lib/cms/metadata.ts',
+    'components/cms/cms-route.tsx',
+    'app/sitemap.ts',
+  ]
+  for (const file of publicFiles) {
+    const source = readFileSync(join(root, file), 'utf8')
+    assert.doesNotMatch(source, /draftMode|headers\(\)|cookies\(\)|noStore|force-dynamic/, file)
+    if (file !== 'lib/cms/metadata.ts' && file !== 'components/cms/cms-route.tsx') {
+      assert.doesNotMatch(source, /connection\(\)/, file)
+    }
+    assert.doesNotMatch(source, /no-store/, file)
+  }
+  const query = readFileSync(join(root, 'lib/cms/query.ts'), 'utf8')
+  assert.match(query, /unstable_cache\(findPublishedRoutedByPath/)
+  assert.match(query, /unstable_cache\(findPublishedSitemapDocs/)
+  assert.match(query, /revalidate: PUBLIC_CACHE_SECONDS/)
+})
+
+test('draft mode is only read by the draft and preview routes', () => {
+  const draftMode = /draftMode\(/
+  const allowed = new Set([
+    'app/(site)/next/draft/[[...path]]/page.tsx',
+    'app/(site)/next/preview/route.ts',
+    'app/(site)/next/exit-preview/route.ts',
+  ])
+  const pages = [
+    'app/(site)/page.tsx',
+    'app/(site)/[slug]/page.tsx',
+    'app/(site)/blog/page.tsx',
+    'app/(site)/contact/page.tsx',
+  ]
+  for (const file of allowed) {
+    assert.match(readFileSync(join(root, file), 'utf8'), draftMode, file)
+  }
+  for (const file of pages) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), draftMode, file)
+  }
+  const proxy = readFileSync(join(root, 'proxy.ts'), 'utf8')
+  assert.doesNotMatch(proxy, draftMode)
+  assert.match(proxy, /__prerender_bypass/)
+  assert.match(proxy, /cms_draft/)
+
+  const draftPage = readFileSync(join(root, 'app/(site)/next/draft/[[...path]]/page.tsx'), 'utf8')
+  assert.match(draftPage, /queryDraftRoutedContentByPath/)
+  assert.match(draftPage, /cms_draft=off/)
+  assert.doesNotMatch(draftPage, /collection !== 'posts'/)
+})
+
+test('routes that read CMS content revalidate every 3600 seconds', () => {
   const files = [
     'app/(site)/page.tsx',
     'app/(site)/about-us/page.tsx',
@@ -81,7 +140,7 @@ test('routes that read CMS content revalidate every 300 seconds', () => {
 
   for (const file of files) {
     const source = readFileSync(join(root, file), 'utf8')
-    assert.match(source, /export const revalidate = 300/, file)
-    assert.doesNotMatch(source, /revalidate = 86400/, file)
+    assert.match(source, /export const revalidate = 3600;/, file)
+    assert.doesNotMatch(source, /revalidate = (300|86400)\b/, file)
   }
 })

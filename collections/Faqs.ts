@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated, authenticatedOrPublished } from '@/collections/access'
 import { emptyToNull } from '@/lib/cms/empty-to-null'
+import { faqRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 
 export const Faqs: CollectionConfig = {
   slug: 'faqs',
@@ -40,6 +41,7 @@ export const Faqs: CollectionConfig = {
       type: 'text',
     },
   ],
+  hooks: faqRevalidateHooks,
   versions: {
     drafts: {
       schedulePublish: true,

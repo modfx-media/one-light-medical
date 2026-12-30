@@ -1,63 +1,75 @@
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
+  CollectionConfig,
   GlobalAfterChangeHook,
 } from 'payload'
 
-import { revalidateGlobals, revalidatePageDoc, revalidatePostDoc } from '@/lib/cms/revalidate'
+import {
+  type CmsCollection,
+  revalidateCmsCache,
+  revalidateGlobals,
+  revalidatePageDoc,
+  revalidatePostDoc,
+} from '@/lib/cms/revalidate'
+
+type CollectionHooks = NonNullable<CollectionConfig['hooks']>
 
 function report(error: unknown) {
   console.error('[cms] revalidate hook skipped', error instanceof Error ? error.name : 'error')
 }
 
-export const revalidatePageAfterChange: CollectionAfterChangeHook = async ({ doc, previousDoc }) => {
-  try {
-    await revalidatePageDoc(doc, previousDoc)
-  } catch (error) {
-    report(error)
+/**
+ * Pages and posts revalidate the current and previous path. Media revalidates the
+ * root layout because any page can embed an upload. Faqs have no public path, so
+ * they only drop the CMS tags.
+ */
+function contentHooks(
+  collection: CmsCollection,
+  run: (doc: unknown, previous?: unknown) => Promise<void>,
+): CollectionHooks {
+  const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, context }) => {
+    if (!context?.disableRevalidate) {
+      try {
+        await run(doc, previousDoc)
+      } catch (error) {
+        report(error)
+      }
+    }
+    return doc
   }
+  const afterDelete: CollectionAfterDeleteHook = async ({ doc, context }) => {
+    if (!context?.disableRevalidate) {
+      try {
+        await run(doc)
+      } catch (error) {
+        report(error)
+      }
+    }
+    return doc
+  }
+  return { afterChange: [afterChange], afterDelete: [afterDelete] }
 }
 
-export const revalidatePageAfterDelete: CollectionAfterDeleteHook = async ({ doc }) => {
-  try {
-    await revalidatePageDoc(doc)
-  } catch (error) {
-    report(error)
-  }
-}
+export const pageRevalidateHooks = contentHooks('pages', revalidatePageDoc)
 
-export const revalidatePostAfterChange: CollectionAfterChangeHook = async ({ doc, previousDoc }) => {
-  try {
-    await revalidatePostDoc(doc, previousDoc)
-  } catch (error) {
-    report(error)
-  }
-}
+export const postRevalidateHooks = contentHooks('posts', revalidatePostDoc)
 
-export const revalidatePostAfterDelete: CollectionAfterDeleteHook = async ({ doc }) => {
-  try {
-    await revalidatePostDoc(doc)
-  } catch (error) {
-    report(error)
-  }
-}
+export const mediaRevalidateHooks = contentHooks('media', () =>
+  revalidateCmsCache(['/'], { layout: true, collection: 'media' }),
+)
 
-export const revalidateGlobalAfterChange: GlobalAfterChangeHook = async () => {
+export const faqRevalidateHooks = contentHooks('faqs', () =>
+  revalidateCmsCache([], { collection: 'faqs' }),
+)
+
+export const revalidateGlobalAfterChange: GlobalAfterChangeHook = async ({ context }) => {
+  if (context?.disableRevalidate) return
   try {
     await revalidateGlobals()
   } catch (error) {
     report(error)
   }
-}
-
-export const pageRevalidateHooks = {
-  afterChange: [revalidatePageAfterChange],
-  afterDelete: [revalidatePageAfterDelete],
-}
-
-export const postRevalidateHooks = {
-  afterChange: [revalidatePostAfterChange],
-  afterDelete: [revalidatePostAfterDelete],
 }
 
 export const globalRevalidateHooks = {

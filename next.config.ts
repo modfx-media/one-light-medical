@@ -23,23 +23,6 @@ const nextConfig: NextConfig = {
       ],
     }
   },
-  async redirects() {
-    // Red light therapy was folded into the weight-loss service page.
-    // The old address still receives visits, so send them there permanently.
-    // Both forms are listed because skipTrailingSlashRedirect is on.
-    return [
-      {
-        source: "/red-light-therapy",
-        destination: "/weight-loss/",
-        permanent: true,
-      },
-      {
-        source: "/red-light-therapy/",
-        destination: "/weight-loss/",
-        permanent: true,
-      },
-    ];
-  },
   images: {
     remotePatterns: [
       {

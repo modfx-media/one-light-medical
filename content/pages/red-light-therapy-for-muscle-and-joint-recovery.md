@@ -14,14 +14,14 @@ ogDescription: "Discover how One Light Medical in Amarillo, TX uses advanced red
 ogType: "article"
 images:
   - {"src": "https://onelightmedical.com/wp-content/uploads/2025/08/photo-1572892904202-c50d2eba58eb.jpeg", "alt": "", "role": "meaningful-alt-missing", "decorative": false}
-internalLinks: ["/", "/contact/"]
+internalLinks: ["/", "/contact/", "/red-light-therapy/"]
 ---
 
 ![](https://onelightmedical.com/wp-content/uploads/2025/08/photo-1572892904202-c50d2eba58eb.jpeg)
 
 At [One Light Medical](/), we’ve seen how muscle and joint discomfort can slowly take the joy out of everyday life. Whether it’s a sharp twinge in your knee after climbing stairs or lingering soreness in your back from a weekend project, pain and stiffness can affect your mobility, mood, and confidence. We understand that in Amarillo, staying active isn’t just a hobby, it’s a way of life. From working long days on the ranch to keeping up with your kids or grandkids, you need your body to function at its best.
 
-That’s why we provide **red light therapy for muscle and joint recovery in Amarillo TX**, a non-invasive, scientifically backed treatment that helps your body heal naturally, so you can get back to doing what you love without downtime or side effects.
+That’s why we provide [**red light therapy for muscle and joint recovery in Amarillo TX**](/red-light-therapy/), a non-invasive, scientifically backed treatment that helps your body heal naturally, so you can get back to doing what you love without downtime or side effects.
 
 ## Why Muscle and Joint Recovery Is So Important
 

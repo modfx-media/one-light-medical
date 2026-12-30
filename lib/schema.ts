@@ -47,6 +47,7 @@ const AREA_SERVED = `${BUSINESS.addressLocality}, ${BUSINESS.addressRegion}`;
 const SERVICE_PATHS = new Set<string>([
   ...SERVICE_NAV.map((service) => service.href),
   "/regenerative/",
+  "/red-light-therapy/",
   "/auto-injury/",
   "/chiropractic-care/",
 ]);

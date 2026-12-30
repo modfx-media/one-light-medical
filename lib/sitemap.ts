@@ -2,9 +2,6 @@ import { toPublicPath } from "@/lib/cms/path";
 import type { RouteMapEntry } from "@/lib/route-map";
 import { SITE_URL } from "@/lib/site";
 
-/** Paths that permanently redirect and must not appear as sitemap locs. */
-const EXCLUDED_PATHS = new Set(["/red-light-therapy/"]);
-
 export type SitemapCmsDoc = {
   path?: string | null;
   noIndex?: boolean | null;
@@ -75,7 +72,6 @@ export function buildSitemapEntries(
 
   const add = (path: string, lastModified?: Date) => {
     if (!path.startsWith("/")) return;
-    if (EXCLUDED_PATHS.has(path)) return;
     const url = sitemapUrl(path);
     const existing = entries.get(url);
     if (!existing) {

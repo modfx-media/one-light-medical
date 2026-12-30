@@ -13,7 +13,7 @@ ogTitle: "Amarillo Red Light Therapy for Joint Pain Relief"
 ogDescription: "Discover how red light therapy in Amarillo can help ease joint pain, support mobility, and complement medically supervised weight loss programs for adults"
 ogType: "article"
 images: []
-internalLinks: ["/contact/", "/weight-loss/"]
+internalLinks: ["/contact/", "/weight-loss/", "/red-light-therapy/"]
 ---
 
 ## Move with Less Pain This Summer in Amarillo
@@ -22,7 +22,7 @@ Joint pain and stubborn weight can make daily life feel a lot harder than it nee
 
 Here in Amarillo, summer often means long evenings at the ball fields, cookouts with family, and quick weekend trips. But if every step hurts or you feel tired and heavy, you might start sitting more and moving less. That can lead to even more stiffness, more soreness, and more frustration over time.
 
-Red light therapy is one gentle option that may help. This non-surgical technology uses specific types of light to support your body at the cellular level. It is used to help calm joint discomfort, support fat loss efforts, and improve energy. At our integrative clinic, we include red light therapy as part of care plans for joint pain and medically supervised weight loss.
+[Red light therapy](/red-light-therapy/) is one gentle option that may help. This non-surgical technology uses specific types of light to support your body at the cellular level. It is used to help calm joint discomfort, support fat loss efforts, and improve energy. At our integrative clinic, we include red light therapy as part of care plans for joint pain and medically supervised weight loss.
 
 In the next sections, we will explain what red light therapy is, how it works in your body, how it may support your joints and your weight loss plan, and what you can expect if you decide to try red light therapy in Amarillo.
 

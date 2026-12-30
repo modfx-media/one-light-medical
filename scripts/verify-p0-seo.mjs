@@ -82,9 +82,9 @@ async function checkSitemap() {
   else pass("sitemap URLs are deduplicated");
 
   if (locs.includes("https://onelightmedical.com/red-light-therapy/")) {
-    fail("redirected /red-light-therapy/ is listed in the sitemap");
+    pass("/red-light-therapy/ is listed in the sitemap");
   } else {
-    pass("redirected /red-light-therapy/ is omitted");
+    fail("/red-light-therapy/ is missing from the sitemap");
   }
 
   const missingPosts = CMS_ONLY_POSTS.filter(

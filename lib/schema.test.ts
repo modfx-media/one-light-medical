@@ -174,7 +174,7 @@ test("inner pages emit BreadcrumbList and home does not", () => {
 });
 
 test("service pages emit Service with provider pointing at the clinic @id", () => {
-  for (const path of ["/stem-cell/", "/knee-pain/", "/regenerative/", "/weight-loss/"]) {
+  for (const path of ["/stem-cell/", "/knee-pain/", "/regenerative/", "/weight-loss/", "/red-light-therapy/"]) {
     const service = graphNodes(path).find((node) => node["@type"] === "Service" && node["@id"]);
     assert.ok(service, path);
     assert.deepEqual(service?.provider, { "@id": `${SITE_URL}/#clinic` }, path);

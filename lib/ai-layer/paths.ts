@@ -13,6 +13,7 @@ const SERVICE_PATHS = [
   '/spinal-decompression/',
   '/softwave-trt-treatment/',
   '/weight-loss/',
+  '/red-light-therapy/',
   '/auto-injury/',
   '/chiropractic-care/',
   '/services/',

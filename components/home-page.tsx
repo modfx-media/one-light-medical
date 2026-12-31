@@ -318,7 +318,8 @@ export function HomePage() {
             </h2>
             <p>
               By leading with regenerative medicine and pairing it with targeted care such as
-              spinal decompression and red light therapy, and stem cell therapy when it belongs in
+              spinal decompression and{" "}
+              <Link href="/red-light-therapy/">red light therapy</Link>, and stem cell therapy when it belongs in
               the plan, we help patients address chronic joint pain, support damaged tissue, and
               regain long-term mobility.
             </p>

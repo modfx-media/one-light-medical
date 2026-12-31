@@ -1227,6 +1227,13 @@ body:not(:has(.home)) .site-header-inner {
   line-height: 1.125;
 }
 
+.outcomes-head p a {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .dial-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -14,14 +14,14 @@ ogDescription: "Learn how One Light Medical near Amarillo, TX uses red light the
 ogType: "article"
 images:
   - {"src": "https://onelightmedical.com/wp-content/uploads/2025/08/photo-1581306847387-cc023caf33a0.jpeg", "alt": "", "role": "meaningful-alt-missing", "decorative": false}
-internalLinks: ["/", "/contact/"]
+internalLinks: ["/", "/contact/", "/red-light-therapy/"]
 ---
 
 ![](https://onelightmedical.com/wp-content/uploads/2025/08/photo-1581306847387-cc023caf33a0.jpeg)
 
 At [One Light Medical](/), we’ve worked with countless people in Amarillo who have struggled with poor circulation. It’s a problem that can start subtly, a little coldness in your feet, occasional tingling in your hands, but over time, it can affect your comfort, mobility, and even your long-term health.
 
-We understand how frustrating it can be to live with these symptoms. Whether your circulation issues are due to age, lifestyle, or a chronic condition, you want a solution that works, feels safe, and supports your overall well-being. That’s why we offer **red light therapy for poor circulation near Amarillo TX**, a non-invasive, scientifically supported treatment that helps improve blood flow, reduce discomfort, and restore your body’s vitality.
+We understand how frustrating it can be to live with these symptoms. Whether your circulation issues are due to age, lifestyle, or a chronic condition, you want a solution that works, feels safe, and supports your overall well-being. That’s why we offer [**red light therapy for poor circulation near Amarillo TX**](/red-light-therapy/), a non-invasive, scientifically supported treatment that helps improve blood flow, reduce discomfort, and restore your body’s vitality.
 
 ## Why Good Circulation Is Essential for Health
 

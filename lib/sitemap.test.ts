@@ -75,11 +75,11 @@ test("sitemap lists HTML URLs only, never markdown twins or llms files", () => {
   }
 });
 
-test("redirected paths stay out of the sitemap", () => {
+test("restored red light therapy path is listed in the sitemap", () => {
   const entries = buildSitemapEntries(routeMap, [{ path: "/red-light-therapy" }]);
   assert.equal(
     entries.some((entry) => entry.url === `${SITE_URL}/red-light-therapy/`),
-    false,
+    true,
   );
 });
 

@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <CMSRoute path="/privacy-policy">
     <JsonLd graphs={getPageSchema("/privacy-policy/")} />
-    <LegalPage kicker="Legal" title="Privacy Policy" updated="December 30, 2026">
+    <LegalPage kicker="Legal" title="Privacy Policy" updated="December 31, 2026">
       <p>
         This page explains how {BUSINESS.name} handles information you share with the clinic
         through this website. Care is provided in person at our Amarillo clinic. We do not
@@ -87,6 +87,9 @@ export default function Page() {
         visitors use our pages, and measure advertising. You can control cookies through your
         browser settings.
       </p>
+
+      <h2>Data Security</h2>
+      <p>We use reasonable administrative, technical, and physical safeguards, including encrypted connections and access controls, to protect the information you share with us. No method of transmission or storage is 100% secure, but we work to protect your information and limit access to staff who need it.</p>
 
       <h2>How long we keep it</h2>
       <p>

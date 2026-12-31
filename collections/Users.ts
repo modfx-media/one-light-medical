@@ -5,7 +5,11 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
   },
-  auth: true,
+  // Keep Payload auth defaults (sessions, cookies, 2h tokens, lockout).
+  // useAPIKey only adds API-key login for REST/GraphQL clients such as ARC.
+  auth: {
+    useAPIKey: true,
+  },
   fields: [
     {
       name: 'name',

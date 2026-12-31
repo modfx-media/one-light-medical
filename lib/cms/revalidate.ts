@@ -17,6 +17,9 @@ export async function revalidateCmsCache(
 
   try {
     const { revalidatePath, revalidateTag } = (await import('next/cache')) as CacheModule
+    if (process.env.CMS_REVALIDATE_LOG === '1') {
+      console.info('[cms] revalidate', [...new Set(paths.filter((path) => path.length > 0))].join(' '))
+    }
     for (const path of [...new Set(paths.filter((path) => path.length > 0))]) {
       try {
         if (options?.layout) revalidatePath(path, 'layout')

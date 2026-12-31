@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminOnly } from '@/collections/access'
 import { globalRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 
 // These globals have no draft versions, so they have no `_status` column.
@@ -12,6 +13,7 @@ export const Header: GlobalConfig = {
   slug: 'header',
   access: {
     read: () => true,
+    update: adminOnly,
   },
   fields: [
     {
@@ -41,6 +43,7 @@ export const Footer: GlobalConfig = {
   slug: 'footer',
   access: {
     read: () => true,
+    update: adminOnly,
   },
   fields: [
     {
@@ -85,6 +88,7 @@ export const SiteSettings: GlobalConfig = {
   label: 'Site Settings',
   access: {
     read: () => true,
+    update: adminOnly,
   },
   fields: [
     {

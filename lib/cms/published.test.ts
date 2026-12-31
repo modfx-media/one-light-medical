@@ -100,9 +100,14 @@ test('anonymous API reads are limited to published documents', () => {
   })
   assert.equal(authenticatedOrPublished({ req: { user: { id: 1 } } } as never), true)
 
+  const pages = readFileSync(join(root, 'collections/Pages.ts'), 'utf8')
+  const faqs = readFileSync(join(root, 'collections/Faqs.ts'), 'utf8')
+  const posts = readFileSync(join(root, 'collections/Posts.ts'), 'utf8')
+  assert.match(pages, /read: adminOrPublished/)
+  assert.match(faqs, /read: adminOrPublished/)
+  assert.match(posts, /read: editorOrPublished/)
   for (const file of ['collections/Pages.ts', 'collections/Posts.ts', 'collections/Faqs.ts']) {
     const source = readFileSync(join(root, file), 'utf8')
-    assert.match(source, /read: authenticatedOrPublished/, file)
     assert.match(source, /versions:\s*\{[\s\S]*drafts:/, file)
   }
 })

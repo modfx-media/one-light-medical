@@ -14,6 +14,7 @@
     "cms:export": "tsx scripts/cms-export.ts",
     "cms:validate-export": "tsx scripts/cms-validate-export.ts",
     "cms:import": "tsx scripts/cms-import.ts",
+    "db:apply-users-api-key": "tsx scripts/apply-users-api-key.ts",
     "verify:seo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-seo-parity.ts",
     "verify:ai-layer": "node scripts/verify-ai-layer.mjs",
     "verify:motion": "node scripts/check-motion.mjs",

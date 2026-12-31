@@ -1,15 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated, authenticatedOrPublished } from '@/collections/access'
+import { adminOnly, adminOrPublished } from '@/collections/access'
 import { emptyToNull } from '@/lib/cms/empty-to-null'
 
 export const Faqs: CollectionConfig = {
   slug: 'faqs',
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: adminOnly,
+    delete: adminOnly,
+    read: adminOrPublished,
+    readVersions: adminOnly,
+    update: adminOnly,
   },
   admin: {
     defaultColumns: ['question', 'updatedAt'],

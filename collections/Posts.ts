@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated, authenticatedOrPublished } from '@/collections/access'
+import { adminOnly, adminOrPublisher, editorOrPublished } from '@/collections/access'
 import {
   ContentBlock,
   CtaBlock,
@@ -15,10 +15,11 @@ import { postRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 export const Posts: CollectionConfig = {
   slug: 'posts',
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: adminOrPublisher,
+    delete: adminOnly,
+    read: editorOrPublished,
+    readVersions: adminOrPublisher,
+    update: adminOrPublisher,
   },
   admin: {
     defaultColumns: ['title', 'path', 'updatedAt'],

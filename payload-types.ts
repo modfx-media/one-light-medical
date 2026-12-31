@@ -146,6 +146,7 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
+  role: 'admin' | 'publisher';
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -578,6 +579,7 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   enableAPIKey?: T;

@@ -25,6 +25,18 @@ const disablePush =
 
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN
 
+/** Local Postgres has no Neon websocket. Production Neon URLs still use the Vercel pool. */
+function useVercelPostgres(): boolean {
+  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+  try {
+    const host = new URL(connectionString).hostname
+    if (host === 'localhost' || host === '127.0.0.1') return false
+  } catch {
+    // Keep the production adapter path when the URL is missing or unparsable.
+  }
+  return true
+}
+
 export default buildConfig({
   admin: {
     importMap: {
@@ -44,7 +56,7 @@ export default buildConfig({
   cors: getCorsOrigins(),
   csrf: getCorsOrigins(),
   db: vercelPostgresAdapter({
-    forceUseVercelPostgres: true,
+    forceUseVercelPostgres: useVercelPostgres(),
     pool: {
       connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
     },

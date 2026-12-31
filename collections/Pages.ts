@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated, authenticatedOrPublished } from '@/collections/access'
+import { adminOnly, adminOrPublished } from '@/collections/access'
 import {
   ContentBlock,
   CtaBlock,
@@ -15,10 +15,11 @@ import { pageRevalidateHooks } from '@/lib/cms/revalidate-hooks'
 export const Pages: CollectionConfig = {
   slug: 'pages',
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: adminOnly,
+    delete: adminOnly,
+    read: adminOrPublished,
+    readVersions: adminOnly,
+    update: adminOnly,
   },
   admin: {
     defaultColumns: ['title', 'path', 'updatedAt'],
